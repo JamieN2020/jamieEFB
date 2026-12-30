@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#202b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>JamieEFB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23202b35'/%3E%3Cpath d='M12 4l1.4 6 6.6 4v1.6l-6.6-2-.5 4 2 1.4V20L12 19.2l-2.9.8v-1l2-1.4-.5-4-6.6 2V14l6.6-4z' fill='%2362cfe8'/%3E%3C/svg%3E">
+<style>
+/* JamieEFB. All sizes are in rem so the Interface size setting scales everything. */
+:root {
+  --cyan: #62cfe8; --blue: #82b4ff; --green: #7be08f; --amber: #ffc552; --magenta: #f09be0;
+  --bg: #2a3742; --bar: #202b35; --card: #33424f; --field: #202b35; --line: #4c5e6d; --hover: #435565;
+  --text: #f1f5f7; --dim-text: #b4c2cc; --on-accent: #10191f; --bad: #ff9187; --good: #7be08f; --glass: rgb(32 43 53 / .86);
+  --figures: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --r: .625rem; --tap: 2.75rem; --icon-set: 5.25rem; --icon: var(--icon-set);
+  color-scheme: dark;
+}
+[data-theme=day] {
+  --cyan: #0a6582; --blue: #2456b8; --green: #1d6e34; --amber: #8a5200; --magenta: #94297f;
+  --bg: #dfe5e6; --bar: #f7f9f8; --card: #ffffff; --field: #f1f4f4; --line: #b4c0c4; --hover: #e4eaeb;
+  --text: #17222b; --dim-text: #4c5c66; --on-accent: #ffffff; --bad: #b02219; --good: #1d6e34; --glass: rgb(255 255 255 / .9);
+  color-scheme: light;
+}
+[data-theme=night] { --bg: #000; --bar: #0c0f12; --card: #14191d; --field: #070a0c; --line: #333d45; --hover: #222a30; --text: #d5dce1; --dim-text: #8d9aa4; --glass: rgb(12 15 18 / .9); }
+[data-theme=red] {
+  --cyan: #ff6a58; --blue: #ff6a58; --green: #ff6a58; --amber: #ff6a58; --magenta: #ff6a58;
+  --bg: #0a0000; --bar: #150302; --card: #1d0604; --field: #0c0100; --line: #5a1b14; --hover: #34100b; --text: #ff8573; --dim-text: #d0594a; --on-accent: #1a0000; --bad: #ffb0a4; --good: #ff8573; --glass: rgb(21 3 2 / .92);
+}
+[data-accent=cyan] { --accent: var(--cyan); } [data-accent=blue] { --accent: var(--blue); } [data-accent=green] { --accent: var(--green); }
+[data-accent=amber] { --accent: var(--amber); } [data-accent=magenta] { --accent: var(--magenta); }
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--bg); color: var(--text); font: 1rem/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h2 { font-size: 1.0625rem; margin: 0; font-weight: 650; }
+p { margin: 0; } small { font-size: .8125rem; color: var(--dim-text); }
+.ico { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.grow { flex: 1; }
+
+/* Background */
+#wallpaper { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+#wallpaper::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); }
+#wallpaper > * { position: absolute; inset: calc(var(--blur, 0px) * -2); width: calc(100% + var(--blur, 0px) * 4); height: calc(100% + var(--blur, 0px) * 4); object-fit: cover; filter: blur(var(--blur, 0)); }
+.wp-dusk { background: linear-gradient(#14233d, #3a4a72 38%, #a8697a 58%, #e59a62 66%, #23303f 66.3%, #10181f) !important; }
+#wallpaper svg { color: var(--dim-text); }
+.w-grid, .w-leg, .w-rose, .w-vor, .w-hor { fill: none; stroke: currentColor; }
+.w-grid { opacity: .1; } .w-leg { stroke: var(--accent); opacity: .3; stroke-width: 1.5; } .w-rose { opacity: .28; }
+.w-vor { stroke-width: 1.8; opacity: .6; } .w-dot { fill: currentColor; opacity: .6; }
+.w-id, .w-dist { fill: currentColor; font: 600 17px var(--figures); opacity: .6; } .w-dist { font-size: 13px; font-weight: 400; text-anchor: middle; opacity: .5; }
+.w-ground { fill: #000; opacity: .22; } .w-hor { opacity: .4; } .w-rwy { fill: #000; opacity: .3; }
+.w-edge, .w-app { fill: #fff3d0; } .w-thr { fill: #57d977; } .w-papi { fill: #ff6256; }
+[data-theme=day] .w-edge, [data-theme=day] .w-app { fill: #fff; stroke: #6a7a84; } [data-theme=red] .w-edge, [data-theme=red] .w-app, [data-theme=red] .w-thr { fill: #ff6a58; }
+
+/* Frame: status bar, dock, work area, keyboard */
+#efb { position: fixed; inset: 0; display: grid; grid-template: 'status status' auto 'dock work' minmax(0, 1fr) 'osk osk' auto / auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+[data-dock=right] #efb { grid-template: 'status status' auto 'work dock' minmax(0, 1fr) 'osk osk' auto / minmax(0, 1fr) auto; }
+[data-dock=bottom] #efb { grid-template: 'status' auto 'work' minmax(0, 1fr) 'osk' auto 'dock' auto / minmax(0, 1fr); }
+#status { grid-area: status; display: flex; justify-content: space-between; gap: .75rem; min-height: 3rem; padding: 0 .5rem 0 1rem; background: var(--bar); border-bottom: 1px solid var(--line); }
+.bar-left, .bar-right, .bar-tools { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.bar-left { gap: .75rem; flex: 1; } .bar-left strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; min-width: 2rem; }
+.bar-tools { flex: none; } .zoom { min-width: 2.75rem; text-align: center; font: 1rem var(--figures); color: var(--dim-text); }
+.bar-clock { font: 1.25rem var(--figures); font-variant-numeric: tabular-nums; padding: 0 .5rem; }
+.link-dot { display: flex; align-items: center; gap: .4rem; min-height: var(--tap); padding: 0 .5rem; font-size: .875rem; color: var(--dim-text); border-radius: var(--r); }
+.link-dot i, .dot { width: .625rem; height: .625rem; border-radius: 50%; border: 2px solid var(--dim-text); }
+[data-up=true] i, .dot[data-up=true] { background: var(--good); border-color: var(--good); }
+.ibtn { min-width: var(--tap); min-height: var(--tap); display: grid; place-items: center; border-radius: var(--r); color: var(--dim-text); }
+.ibtn[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+
+#dock { grid-area: dock; display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: .5rem; background: var(--bar); border: 0 solid var(--line); border-right-width: 1px; min-height: 0; min-width: 0; z-index: 2; }
+[data-dock=right] #dock { border-width: 0 0 0 1px; }
+.dock-apps { display: flex; flex-direction: inherit; gap: .375rem; flex: 1; min-height: 0; min-width: 0; overflow: auto; scrollbar-width: none; }
+.dock-btn { position: relative; width: 3.25rem; height: 3.25rem; flex: none; display: grid; place-items: center; border-radius: var(--r); color: var(--text); }
+.dock-btn .tile { --icon: 2.375rem; }
+.dock-btn[aria-current] { background: var(--hover); }
+.dock-btn[data-running]::after { content: ''; position: absolute; left: .125rem; width: .25rem; height: .75rem; border-radius: 1rem; background: var(--accent); }
+.notes-btn { background: var(--accent); color: var(--on-accent); } .notes-btn[aria-pressed=true] { background: var(--text); color: var(--bar); }
+[data-dock=bottom] #dock { flex-direction: row; border-width: 1px 0 0; padding: .375rem .5rem; }
+[data-dock=bottom] .dock-btn[data-running]::after { left: 50%; bottom: .0625rem; width: .75rem; height: .25rem; transform: translateX(-50%); }
+
+#work { grid-area: work; position: relative; display: flex; min-width: 0; min-height: 0; overflow: hidden; }
+#stage { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.view-home { container-type: inline-size; } .view { position: absolute; inset: 0; visibility: hidden; overflow: auto; } .view.active { visibility: visible; }
+.view-frame { overflow: hidden; background: var(--bg); } .view-chartfox, .view-settings { background: var(--bg); }
+iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; background: #fff; color-scheme: normal; }
+.offline { min-height: 100%; height: 100%; overflow: auto; display: grid; place-items: center; padding: 1rem; } .offline .card { max-width: 34rem; } .offline ul { margin: 0; padding-left: 1.25rem; } .offline li + li { margin-top: .375rem; }
+.addr { font: 1.0625rem var(--figures); color: var(--dim-text); overflow-wrap: anywhere; } .addr[data-ok=true] { color: var(--good); } .addr[data-ok=false] { color: var(--bad); }
+
+/* Home */
+.home { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1rem, 4vmin, 3rem); }
+.home-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.5rem 2rem; }
+.big-clock { font: 300 clamp(1.75rem, min(12vmin, 17cqw), 7rem)/.95 var(--figures); font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+.big-clock small { font-size: 1.25rem; margin-left: .5rem; letter-spacing: 0; color: var(--accent); }
+.clock-sub { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .5rem; font-size: 1.0625rem; }
+.wp-dusk ~ #efb .home-top, .wp-image ~ #efb .home-top, .wp-color ~ #efb .home-top { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .75); }
+.wp-dusk ~ #efb :is(.strip, .big-clock small), .wp-image ~ #efb :is(.strip, .big-clock small), .wp-color ~ #efb :is(.strip, .big-clock small) { text-shadow: inherit; }
+.wp-dusk ~ #efb .big-clock small, .wp-image ~ #efb .big-clock small, .wp-color ~ #efb .big-clock small { color: #fff; }
+/* ATC flight progress strip: buff paper, ruled boxes. */
+.strip { display: grid; grid-template-columns: minmax(7rem, 1.4fr) repeat(3, minmax(4.25rem, 1fr)); width: min(100%, 31rem); background: #f2e9c9; color: #1d2126; text-shadow: none !important; border-left: .625rem solid #2c6e9b; border-radius: .25rem; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .25); font-family: var(--figures); }
+.strip > * { padding: .5rem .75rem; } .strip .cell { border-left: 1px solid #a89f7f; } .strip small { display: block; color: #5b5a4a; } .strip b { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.strip-id span { display: block; white-space: pre-wrap; } .strip-route { grid-column: 1 / -1; border-top: 1px solid #a89f7f; max-height: 4.75rem; overflow: auto; overflow-wrap: anywhere; }
+.strip.empty { display: flex; align-items: center; justify-content: space-between; width: min(100%, 24rem); font-size: 1.125rem; } .strip .btn { margin: .5rem; padding: 0 1rem; background: #1d2126; color: #f2e9c9; border-color: transparent; font-family: system-ui, sans-serif; }
+[data-theme=night] .strip { background: #b5ad92; } [data-theme=red] .strip { background: #2b0906; color: var(--text); border-color: #7a251b; } [data-theme=red] .strip :is(small, .cell, .strip-route) { color: var(--dim-text); border-color: #7a251b; } [data-theme=red] .strip b { color: var(--text); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--icon) + 2.25rem), 1fr)); gap: .75rem; padding: 1rem; background: var(--glass); border: 1px solid var(--line); border-radius: 1.25rem; }
+.app { display: flex; flex-direction: column; align-items: center; gap: .125rem; padding: .625rem .25rem; border-radius: 1rem; text-align: center; min-width: 0; }
+.app-face { position: relative; } .app-face .dot { position: absolute; right: -.25rem; top: -.25rem; width: 1rem; height: 1rem; background: var(--bar); border: 3px solid var(--bar); box-shadow: inset 0 0 0 2px var(--dim-text); }
+.app-face .dot[data-up=true] { background: var(--good); border-color: var(--bar); box-shadow: none; }
+.app-name { margin-top: .5rem; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; } .app-desc { font-size: .8125rem; max-width: 100%; color: var(--dim-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.no-labels .app-name { position: absolute; clip-path: inset(50%); } .no-labels .app-desc { display: none; }
+.app:active .tile { transform: scale(.94); }
+.tile { width: var(--icon); height: var(--icon); border-radius: 23%; background: var(--tile); color: #fff; display: grid; place-items: center; overflow: hidden; flex: none; container-type: size; transition: transform .12s; }
+.tile .ico { width: 54%; height: 54%; stroke-width: 1.5; } .tile img { width: 100%; height: 100%; object-fit: cover; } .tile-text { font-size: 34cqw; font-weight: 700; line-height: 1; white-space: nowrap; }
+[data-theme=red] .tile { background: #4a130d; color: var(--text); } [data-theme=red] .tile img { filter: grayscale(1) brightness(.5) sepia(1) hue-rotate(-50deg) saturate(5); }
+
+/* Shared controls */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .875rem; padding: 1.125rem; display: flex; flex-direction: column; gap: 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--tap); padding: 0 1.125rem; border-radius: var(--r); border: 1px solid var(--line); background: var(--field); font-weight: 600; }
+.btn.small { font-size: .9375rem; padding: 0 .875rem; } .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .btn.danger { color: var(--bad); }
+.btns { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.hint { color: var(--dim-text); font-size: .9375rem; max-width: 65ch; }
+input[type=text] { min-height: var(--tap); min-width: 0; width: 100%; padding: 0 .75rem; border-radius: var(--r); border: 1px solid var(--line); background: var(--field); font-size: max(1rem, 16px); }
+input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 0; } input[aria-invalid=true] { border-color: var(--bad); } ::placeholder { color: var(--dim-text); opacity: .8; }
+input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--field); cursor: pointer; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border-radius: .8125rem; background: var(--field); border: 1px solid var(--line); max-width: 100%; align-self: flex-start; }
+.seg button { min-height: 2.5rem; padding: 0 .875rem; border-radius: var(--r); } .seg button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.switch { width: 3.5rem; height: 2.125rem; border-radius: 2rem; background: var(--field); border: 2px solid var(--line); padding: .1875rem; flex: none; position: relative; } .switch::before { content: ''; position: absolute; inset: -.375rem; }
+.switch i { display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--dim-text); transition: transform .15s; } .switch[aria-checked=true] { background: var(--accent); border-color: var(--accent); } .switch[aria-checked=true] i { transform: translateX(1.375rem); background: var(--on-accent); }
+.slider { display: flex; align-items: center; gap: .75rem; width: 17rem; max-width: 100%; } .slider input { flex: 1; min-width: 0; height: var(--tap); accent-color: var(--accent); touch-action: pan-y; } .slider output { min-width: 3.25rem; text-align: right; font: 1.0625rem var(--figures); }
+.swatches { display: inline-flex; flex-wrap: wrap; align-items: center; } .swatch, .nib { width: 2.5rem; height: 2.75rem; display: grid; place-items: center; border-radius: var(--r); }
+.swatch::before { content: ''; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--c); border: 1px solid var(--line); } .swatch[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--text); }
+.nib::before { content: ''; width: 1.375rem; height: var(--w); border-radius: 1rem; background: currentColor; } .nib[aria-pressed=true] { background: var(--hover); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip { min-height: 2.5rem; padding: 0 .875rem; border-radius: 2rem; border: 1px solid var(--line); white-space: nowrap; flex: none; } .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* Settings */
+.settings { height: 100%; display: grid; grid-template-columns: 14rem minmax(0, 1fr); }
+.set-nav { padding: .75rem; overflow: auto; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: .125rem; }
+.set-nav button { display: flex; align-items: center; gap: .75rem; min-height: var(--tap); padding: 0 .75rem; border-radius: var(--r); text-align: left; flex: none; } .set-nav button[aria-current] { background: var(--card); font-weight: 600; } .set-nav [aria-current] .ico { color: var(--accent); }
+.set-body { overflow: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; } .set-body > * { width: 100%; max-width: 46rem; flex: none; } .set-body > .add { width: auto; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .625rem 1.25rem; min-height: var(--tap); } .row.stack { flex-direction: column; align-items: stretch; }
+.row-text { min-width: 0; flex: 1 1 11rem; } .row-text > * { display: block; overflow-wrap: anywhere; } .row > input[type=text] { flex: 1 1 14rem; max-width: 20rem; } .row.stack .row-text { flex: none; }
+.fields { display: flex; flex-wrap: wrap; gap: 1rem; } .fields .field:first-child { flex: 3 1 15rem; } .fields .field:last-child { flex: 1 1 7rem; max-width: 12rem; }
+.field { display: flex; flex-direction: column; gap: .375rem; } .field label { font-weight: 600; } .err { color: var(--bad); } .err:empty { display: none; }
+.papers { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .75rem; } .paper { display: grid; gap: .375rem; font-size: .9375rem; }
+.paper i { height: 4.5rem; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg); } .paper[aria-pressed=true] i { box-shadow: 0 0 0 3px var(--accent); } .paper[aria-pressed=true] { font-weight: 600; }
+.p-enroute i { background: linear-gradient(28deg, transparent 49%, var(--accent) 49.5% 50.5%, transparent 51%), linear-gradient(-40deg, transparent 49%, var(--accent) 49.5% 50.5%, transparent 51%), radial-gradient(circle, transparent 1.3rem, var(--dim-text) 1.3rem 1.375rem, transparent 1.375rem), var(--bg); }
+.p-approach i { background: radial-gradient(circle, #fff3d0 1.5px, transparent 2px) 0 2.25rem / .75rem .75rem, linear-gradient(var(--bg) 45%, #18222b 45%); } .p-dusk i { background: linear-gradient(#14233d, #a8697a 58%, #e59a62 68%, #10181f 69%); } .p-color i { background: var(--c); } .p-image i { background: linear-gradient(135deg, #4f7ea8 50%, #c9d8e2 50%); }
+.app-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; } .app-row .tile { --icon: 2.75rem; } .app-row.off > :not(.app-actions) { opacity: .5; } .app-actions { display: flex; } .app-row .row-text { flex: 1 1 9rem; } .app-row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-actions .ibtn[aria-pressed=true] { background: none; color: var(--accent); }
+.preview { display: flex; align-items: center; gap: .625rem; min-width: 0; } .preview .tile { --icon: 3.5rem; } .preview small { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glyphs { display: flex; flex-wrap: wrap; gap: .25rem; } .icon-box { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; } .icon-box input { max-width: 9rem; }
+.combo { min-width: 8rem; font-family: var(--figures); } .combo.on { border-color: var(--accent); color: var(--accent); }
+
+/* ChartFox */
+.page { max-width: 58rem; margin: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.5rem; } .page section:not(.card) { display: flex; flex-direction: column; gap: .75rem; }
+.flight-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .75rem; } .mini { display: grid; gap: .25rem; font-size: .9375rem; } .flight-form input, .search input { font-family: var(--figures); text-transform: uppercase; } .search input::placeholder { text-transform: none; }
+.route { font: 1.0625rem/1.5 var(--figures); color: var(--dim-text); overflow-wrap: anywhere; max-height: 8rem; overflow: auto; }
+.search { display: flex; gap: .625rem; max-width: 26rem; } .search .btn { flex: none; }
+.airports { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
+.airport { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); } .airport-open { flex: 1; text-align: left; padding: .625rem .875rem; min-height: 3.5rem; } .airport-open small { display: block; } .airport-open b { font: 600 1.5rem/1.1 var(--figures); } .airport .ibtn[aria-pressed=true] { background: none; color: var(--accent); } .airport [aria-pressed=true] .ico { fill: currentColor; }
+.cf-view { height: 100%; display: flex; flex-direction: column; } .cf-strip { display: flex; align-items: center; gap: .5rem; padding: .5rem; overflow-x: auto; background: var(--bar); flex: none; } .cf-strip .btn { flex: none; } .cf-frame { position: relative; flex: 1; }
+
+/* Quick notes */
+#notes { display: flex; background: var(--bar); min-width: 0; min-height: 0; } #work[data-notes=right] #notes, #work[data-notes=left] #notes { flex: 0 0 var(--np); }
+#work[data-notes=left] { flex-direction: row-reverse; } #work[data-notes=left] #notes { flex-direction: row-reverse; } #work[data-notes=bottom] { flex-direction: column; } #work[data-notes=bottom] #notes { flex: 0 0 var(--np); flex-direction: column; }
+#work[data-notes=over] #notes { position: absolute; inset: 0; z-index: 3; } #work[data-notes=over] .grip { display: none; }
+.grip { flex: 0 0 .875rem; cursor: ew-resize; touch-action: none; display: grid; place-items: center; border-inline: 1px solid var(--line); } .grip::before { content: ''; width: .25rem; height: 3rem; border-radius: 1rem; background: var(--dim-text); }
+[data-notes=bottom] .grip { cursor: ns-resize; border: solid var(--line); border-width: 1px 0; } [data-notes=bottom] .grip::before { width: 3rem; height: .25rem; }
+.nt-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; } .nt-row { display: flex; flex-wrap: wrap; align-items: center; padding: .25rem .5rem; gap: .125rem; } .nt-foot { gap: .375rem; border-top: 1px solid var(--line); }
+.chips { display: flex; gap: .375rem; overflow-x: auto; scrollbar-width: none; padding: .125rem; } .count { font: 1rem var(--figures); white-space: nowrap; }
+.pad-wrap { flex: 1; min-height: 0; position: relative; } .pad { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* On-screen keyboard */
+#osk { grid-area: osk; background: var(--bar); border-top: 1px solid var(--line); padding: .5rem; display: flex; flex-direction: column; gap: .375rem; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 4; }
+.krow { display: flex; gap: .375rem; justify-content: center; max-width: 60rem; width: 100%; margin: auto; } .key { flex: 1 1 0; min-width: 0; height: calc(clamp(2.25rem, 6.5vh, 3.25rem) * var(--k, 1)); border-radius: .5rem; background: var(--card); font-size: calc(1.1875rem * var(--k, 1)); display: grid; place-items: center; touch-action: none; }
+.key.wide { flex-grow: 1.5; font-size: 1rem; } .key.space { flex-grow: 4; } .key:active, .key.on { background: var(--hover); box-shadow: inset 0 0 0 2px var(--accent); } .key.accent { background: var(--accent); color: var(--on-accent); }
+
+#toasts { position: fixed; z-index: 9; right: 1rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); display: grid; gap: .5rem; width: max-content; max-width: calc(100vw - 2rem); }
+.toast { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; border-radius: var(--r); background: var(--text); color: var(--bar); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); } .toast .btn { background: var(--bar); color: var(--text); }
+
+.short .nt-foot { padding-block: 0; flex-wrap: nowrap; } .short .nt-foot .chips { flex: 1; min-width: 0; }
+.narrow .grid { --icon: min(4.25rem, var(--icon-set)); grid-template-columns: repeat(auto-fill, minmax(calc(var(--icon) + 1.5rem), 1fr)); padding: .5rem; gap: .25rem; } .narrow .nt-foot { gap: 0; }
+/* Narrow screens (set by appearance.js so it follows the Interface size) */
+.narrow .settings { display: flex; flex-direction: column; } .narrow .set-nav { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); flex: none; scrollbar-width: none; } .narrow .set-nav button { white-space: nowrap; } .narrow .set-body { flex: 1; min-height: 0; padding: .75rem; } .narrow .page { padding: .75rem; }
+.narrow .link-dot > span:not(.sr) { display: none; } .narrow .bar-tools .ibtn { min-width: 2.375rem; } .narrow .zoom, .narrow .bar-clock:not(:only-child) { font-size: 1rem; } .narrow #status { padding-left: .75rem; }
+.narrow:has(.bar-tools) :is(.link-dot, .zoom, .bar-right .ibtn) { display: none; } .narrow .bar-left { gap: .25rem; } .narrow .strip { grid-template-columns: repeat(3, 1fr); } .narrow .strip-id { grid-column: 1 / -1; border-bottom: 1px solid #a89f7f; } .narrow .strip .strip-id + .cell { border-left: 0; }
+@media (max-height: 480px) { .home { gap: 1rem; padding: .75rem 1rem; } .big-clock { font-size: min(3rem, 17cqw); } #dock { gap: .125rem; padding-block: .25rem; } }
+@media (hover: hover) { .ibtn:hover:not([aria-pressed=true], :disabled), .dock-btn:hover:not(.notes-btn), .set-nav button:hover, .link-dot:hover, .app:hover { background: var(--hover); }  .btn:hover:not(:disabled) { filter: brightness(1.1); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<noscript>JamieEFB needs JavaScript. If you opened this from a file preview, open it in a web browser instead.</noscript>
+<div id="wallpaper" aria-hidden="true"></div>
+<div id="efb">
+  <header id="status"></header>
+  <nav id="dock" aria-label="Dock"></nav>
+  <main id="work">
+    <div id="stage"></div>
+    <aside id="notes" aria-label="Quick notes" hidden></aside>
+  </main>
+  <div id="osk" role="group" aria-label="On-screen keyboard" hidden></div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<!-- Plain scripts, in order: ES modules are blocked by browsers on file:// pages. -->
+<script>
+/* core.js: shared helpers, saved state, and connection logic. */
+(function () {
+  'use strict';
+  const EFB = (window.EFB = {});
+
+  /* ---------- DOM helper ---------- */
+  // h('button', {class, onclick, 'aria-label'}, ...children). Text is always inserted as text.
+  EFB.h = function (tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'style' && typeof v === 'object') for (const [p, x] of Object.entries(v)) el.style.setProperty(p, x);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c);
+    if (tag === 'button' && !el.hasAttribute('type')) el.type = 'button';
+    if (tag === 'input' && EFB.osk) EFB.osk.prepare(el);
+    return el;
+  };
+
+  /* ---------- Events ---------- */
+  const bus = {};
+  EFB.on = (name, fn) => (bus[name] = bus[name] || []).push(fn);
+  EFB.emit = (name, arg) => (bus[name] || []).forEach((fn) => fn(arg));
+
+  /* ---------- Defaults ---------- */
+  EFB.BUILTINS = ['fenix', 'gsx', 'chartfox', 'notes', 'settings'];
+  const app = (id, name, desc, glyph, color) => ({ id, name, desc, icon: { type: 'glyph', value: glyph }, color, url: '', open: 'embed', zoom: 100, dock: true, hidden: false });
+  EFB.defaults = () => ({
+    v: 1,
+    title: 'JamieEFB',
+    links: {
+      fenix: { mode: 'localhost', ip: '', port: 8083 },
+      gsx: { mode: 'localhost', ip: '', port: 8744 },
+    },
+    theme: { mode: 'deck', accent: 'cyan', wallpaper: 'enroute', color: '#31506b', dim: 0, blur: 0 },
+    size: { ui: 100, icon: 84, labels: true, dock: 'auto' },
+    clock: { h24: true, seconds: true },
+    awake: false,
+    apps: [
+      app('fenix', 'Fenix EFB', 'A320 tablet', 'plane', '#2c6e9b'),
+      app('gsx', 'GSX Remote', 'Ground services', 'truck', '#b3661e'),
+      app('chartfox', 'ChartFox', 'Airport charts', 'map', '#3b7d57'),
+      app('notes', 'Quick notes', 'ATC scratchpad', 'pen', '#8a7a2c'),
+      app('settings', 'Settings', 'Set up your EFB', 'gear', '#566472'),
+    ],
+    shortcuts: {
+      home: 'Alt+KeyH', notes: 'Alt+KeyN', settings: 'Alt+KeyS', keyboard: 'Alt+KeyK', fullscreen: 'Alt+KeyF', reload: 'Alt+KeyR',
+      'app:fenix': 'Alt+Digit1', 'app:gsx': 'Alt+Digit2', 'app:chartfox': 'Alt+Digit3',
+    },
+    notes: { side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
+    osk: { enabled: false, when: 'touch', size: 100 },
+    chartfox: { open: 'window', link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
+    simbrief: { user: '' },
+    flight: { callsign: '', dep: '', arr: '', alt: '', type: '', level: '', route: '' },
+  });
+
+  /* ---------- Validation (saved data and imported backups both pass through here) ---------- */
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const oneOf = (v, list, d) => (list.includes(v) ? v : d);
+  const num = (v, lo, hi, d) => (Number.isFinite(+v) && v !== '' && v !== null ? Math.min(hi, Math.max(lo, +v)) : d);
+  const str = (v, max, d = '') => (typeof v === 'string' ? v.slice(0, max) : d);
+  const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v : d);
+  EFB.icao = (v) => str(v, 40).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  EFB.isIcao = (v) => /^[A-Z][A-Z0-9]{3}$/.test(v);
+
+  EFB.parsePort = (v) => { const s = String(v).trim(); return /^\d{1,5}$/.test(s) && +s >= 1 && +s <= 65535 ? +s : null; };
+
+  // Accepts "192.168.1.20", "gaming-pc.local", or a pasted "http://192.168.1.20:8083/".
+  EFB.parseHost = (v) => {
+    let s = String(v).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    let port = null;
+    const m = s.match(/^(.*):(\d+)$/);
+    if (m) { port = EFB.parsePort(m[2]); if (port === null) return null; s = m[1]; }
+    if (/^[\d.]+$/.test(s)) {
+      const p = s.split('.');
+      if (p.length !== 4 || !p.every((x) => /^(0|[1-9]\d{0,2})$/.test(x) && +x <= 255)) return null;
+      if (s === '0.0.0.0') return null;
+      return { host: s, port };
+    }
+    return /^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(s) ? { host: s, port } : null;
+  };
+
+  // Only http(s) addresses are allowed, which rules out javascript: and data: links.
+  EFB.parseUrl = (v) => {
+    let s = String(v || '').trim();
+    if (!s || /\s/.test(s)) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+      if (/^(javascript|data|vbscript|file|blob|about|mailto):/i.test(s)) return null;
+      const local = /^(localhost|\d+\.\d+\.\d+\.\d+|[^/:]+\.local)([:/]|$)/i.test(s);
+      s = (local ? 'http://' : 'https://') + s;
+    }
+    try {
+      const u = new URL(s);
+      if (!/^https?:$/.test(u.protocol) || !u.hostname) return null;
+      if (u.hostname !== 'localhost' && !u.hostname.includes('.') && !u.port && !u.hostname.startsWith('[')) return null;
+      return u.href;
+    } catch (e) { return null; }
+  };
+
+  function cleanIcon(i, d) {
+    if (!isObj(i)) return d;
+    if (i.type === 'image' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(i.value)) return { type: 'image', value: i.value };
+    if (i.type === 'text' && str(i.value, 16)) return { type: 'text', value: str(i.value, 16) };
+    if (i.type === 'glyph' && /^[a-z]+$/.test(i.value)) return { type: 'glyph', value: i.value };
+    return d;
+  }
+
+  EFB.sanitize = function (raw) {
+    const d = EFB.defaults();
+    if (!isObj(raw)) return d;
+    const g = (k) => (isObj(raw[k]) ? raw[k] : {});
+    const s = d;
+    s.title = str(raw.title, 30).trim() || d.title;
+    for (const id of ['fenix', 'gsx']) {
+      const l = isObj(g('links')[id]) ? g('links')[id] : {};
+      const host = l.ip ? EFB.parseHost(l.ip) : null;
+      s.links[id] = { mode: oneOf(l.mode, ['localhost', 'lan'], 'localhost'), ip: host ? host.host : '', port: EFB.parsePort(l.port) || d.links[id].port };
+    }
+    const t = g('theme');
+    s.theme = {
+      mode: oneOf(t.mode, ['deck', 'day', 'night', 'red', 'auto'], 'deck'),
+      accent: oneOf(t.accent, ['cyan', 'green', 'amber', 'magenta', 'blue'], 'cyan'),
+      wallpaper: oneOf(t.wallpaper, ['enroute', 'approach', 'dusk', 'plain', 'color', 'image'], 'enroute'),
+      color: hex(t.color, d.theme.color), dim: num(t.dim, 0, 80, 0), blur: num(t.blur, 0, 30, 0),
+    };
+    const z = g('size');
+    s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto') };
+    s.clock = { h24: g('clock').h24 !== false, seconds: g('clock').seconds !== false };
+    s.awake = raw.awake === true;
+
+    const saved = Array.isArray(raw.apps) ? raw.apps.filter(isObj) : [];
+    const seen = new Set();
+    const list = [];
+    for (const a of saved) {
+      const id = str(a.id, 40);
+      const base = d.apps.find((x) => x.id === id);
+      const url = base ? '' : EFB.parseUrl(a.url);
+      if (!/^[a-z0-9-]+$/.test(id) || seen.has(id) || (!base && !url)) continue;
+      seen.add(id);
+      list.push({
+        id, url, name: str(a.name, 40).trim() || (base ? base.name : 'App'), desc: str(a.desc, 120, base ? base.desc : ''),
+        icon: cleanIcon(a.icon, base ? base.icon : { type: 'glyph', value: 'globe' }), color: hex(a.color, base ? base.color : '#566472'),
+        open: oneOf(a.open, ['embed', 'window'], 'embed'), zoom: num(a.zoom, 50, 200, 100), dock: a.dock === true,
+        hidden: a.hidden === true && id !== 'settings',
+      });
+    }
+    for (const a of d.apps) if (!seen.has(a.id)) list.push(a);
+    s.apps = list;
+
+    if (isObj(raw.shortcuts)) {
+      s.shortcuts = {};
+      for (const [k, v] of Object.entries(raw.shortcuts)) {
+        const okKey = /^(home|notes|settings|keyboard|fullscreen|reload)$/.test(k) || (k.startsWith('app:') && list.some((a) => 'app:' + a.id === k));
+        if (okKey && typeof v === 'string' && /^((Ctrl|Alt|Shift|Meta)\+)*[A-Za-z0-9]+$/.test(v)) s.shortcuts[k] = v;
+      }
+    }
+    const n = g('notes');
+    s.notes = {
+      side: oneOf(n.side, ['left', 'right', 'bottom'], 'right'), size: num(n.size, 20, 80, 42),
+      template: oneOf(n.template, ['blank', 'grid', 'craft', 'atis', 'vectors', 'taxi'], 'blank'),
+      input: oneOf(n.input, ['auto', 'pen', 'any'], 'auto'), paper: oneOf(n.paper, ['dark', 'light'], 'dark'),
+      color: oneOf(n.color, ['ink', 'cyan', 'green', 'amber', 'red'], 'ink'), width: num(n.width, 1, 20, 4),
+    };
+    const o = g('osk');
+    s.osk = { enabled: o.enabled === true, when: oneOf(o.when, ['touch', 'always'], 'touch'), size: num(o.size, 70, 140, 100) };
+    const c = g('chartfox');
+    const codes = (x, max) => (Array.isArray(x) ? [...new Set(x.map(EFB.icao).filter(EFB.isIcao))].slice(0, max) : []);
+    s.chartfox = {
+      open: oneOf(c.open, ['embed', 'window'], 'window'),
+      link: EFB.parseUrl(str(c.link, 300).replace('{ICAO}', 'ICAO')) && /\{ICAO\}/.test(c.link) ? c.link : d.chartfox.link,
+      pins: codes(c.pins, 24), recent: codes(c.recent, 8),
+    };
+    s.simbrief = { user: str(g('simbrief').user, 60) };
+    const f = g('flight');
+    s.flight = { callsign: str(f.callsign, 12), dep: EFB.icao(f.dep), arr: EFB.icao(f.arr), alt: EFB.icao(f.alt), type: str(f.type, 8), level: str(f.level, 8), route: str(f.route, 2000) };
+    return s;
+  };
+
+  /* ---------- Saving ---------- */
+  const KEY = 'jamieefb.settings';
+  let storageOk = true;
+  function load() {
+    try { return EFB.sanitize(JSON.parse(localStorage.getItem(KEY) || 'null')); }
+    catch (e) { if (!(e instanceof SyntaxError)) storageOk = false; return EFB.defaults(); }
+  }
+  EFB.state = load();
+  EFB.storageOk = () => storageOk;
+  // Mutate EFB.state, then call save(topic). Listeners re-render from the topic.
+  EFB.save = function (topic) {
+    try { localStorage.setItem(KEY, JSON.stringify(EFB.state)); storageOk = true; }
+    catch (e) {
+      if (storageOk) EFB.toast('Settings could not be saved. This browser is blocking storage, or it is full.');
+      storageOk = false;
+    }
+    if (topic) EFB.emit(topic);
+  };
+  EFB.app = (id) => EFB.state.apps.find((a) => a.id === id);
+
+  /* Larger items (notes, wallpaper photo) live in IndexedDB, with memory as the fallback. */
+  const mem = {};
+  let dbp;
+  const db = () => (dbp = dbp || new Promise((ok, no) => {
+    const r = indexedDB.open('jamieefb', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = r.onblocked = () => no(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    const d = await db();
+    return new Promise((ok, no) => {
+      const t = d.transaction('kv', mode);
+      const r = fn(t.objectStore('kv'));
+      t.oncomplete = () => ok(r.result);
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  };
+  EFB.big = {
+    async get(k) { try { return await tx('readonly', (s) => s.get(k)); } catch (e) { return mem[k]; } },
+    async set(k, v) { mem[k] = v; try { await tx('readwrite', (s) => s.put(v, k)); return true; } catch (e) { return false; } },
+    async del(k) { delete mem[k]; try { await tx('readwrite', (s) => s.delete(k)); } catch (e) { /* memory copy is gone already */ } },
+  };
+
+  /* ---------- Connections ---------- */
+  EFB.linkUrl = (id) => {
+    const l = EFB.state.links[id];
+    if (l.mode === 'lan' && !l.ip) return null;
+    return `http://${l.mode === 'lan' ? l.ip : 'localhost'}:${l.port}/`;
+  };
+  // An https page is not allowed to load http addresses on the network.
+  EFB.blockedByHttps = (url) => location.protocol === 'https:' && /^http:/.test(url) && !/^http:\/\/(localhost|127\.)/.test(url);
+  // The reply is opaque, but it only resolves when something is answering at that address.
+  EFB.probe = async (url, ms = 4000) => {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), ms);
+    try { await fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: c.signal }); return true; }
+    catch (e) { return false; }
+    finally { clearTimeout(t); }
+  };
+
+  /* ---------- Toasts and downloads ---------- */
+  EFB.toast = function (text, action, fn) {
+    const box = document.getElementById('toasts');
+    const el = EFB.h('div', { class: 'toast' }, EFB.h('span', {}, text),
+      action && EFB.h('button', { class: 'btn small', onclick: () => { el.remove(); fn(); } }, action));
+    box.append(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), action ? 8000 : 4500);
+  };
+  EFB.download = function (blob, name) {
+    const a = EFB.h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  EFB.readFile = (file, how) => new Promise((ok, no) => {
+    const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r[how](file);
+  });
+  // Shrinks a picked picture so it stores compactly. square=true pads it for app icons.
+  EFB.shrinkImage = async function (file, max, square) {
+    const src = await EFB.readFile(file, 'readAsDataURL');
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('not an image')); img.src = src; });
+    const iw = img.naturalWidth || max, ih = img.naturalHeight || max;
+    const k = Math.min(1, max / Math.max(iw, ih)) || 1;
+    const w = Math.max(1, Math.round(iw * k)), hh = Math.max(1, Math.round(ih * k)), side = Math.max(w, hh);
+    const c = document.createElement('canvas');
+    c.width = square ? side : w; c.height = square ? side : hh;
+    c.getContext('2d').drawImage(img, (c.width - w) / 2, (c.height - hh) / 2, w, hh);
+    return square ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85);
+  };
+})();
+</script>
+<script>
+/* icons.js: line icons (24x24) and the app-tile icon renderer. */
+(function () {
+  'use strict';
+  const P = {
+    plane: '<path d="M12 2.5c.9 0 1.5 1 1.5 2.5v4l7 4.5v2l-7-2.2v4.2l2.2 1.7v1.5L12 19.7l-3.7 1v-1.5l2.2-1.7v-4.2l-7 2.2v-2l7-4.5V5c0-1.5.6-2.5 1.5-2.5z"/>',
+    truck: '<path d="M3 16V7h10v9M13 10h4l4 3.5V16h-2M3 16h1.5M9.5 16H14"/><circle cx="7" cy="17" r="2.2"/><circle cx="16.5" cy="17" r="2.2"/>',
+    map: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
+    pen: '<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19zM14.5 6l3.5 3.5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
+    home: '<path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/>',
+    keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>',
+    reload: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/>',
+    popout: '<path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    close: '<path d="M5 5l14 14M19 5L5 19"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+    up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
+    undo: '<path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>', redo: '<path d="M16 5l4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/>',
+    eraser: '<path d="M8.5 19.5l-5-5a1.5 1.5 0 0 1 0-2l8-8a1.5 1.5 0 0 1 2 0l6 6a1.5 1.5 0 0 1 0 2l-7 7zM8 8.5l7.5 7.5M8.5 19.5H20"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/>',
+    star: '<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.8l6-.8z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    radio: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9l11-5"/><circle cx="8" cy="14.5" r="2.5"/><path d="M14 13h4M14 16h4"/>',
+    cloud: '<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.3 3.3 0 0 1 17.5 18z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    book: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',
+    fuel: '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M7.5 7.5h4v3h-4zM14 11h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+    headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6.5M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+    camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.5.3-3 2-3H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 8h.01"/>',
+    size: '<path d="M4 20V10M4 20h10M20 4v10M20 4H10M4 20L20 4"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+    save: '<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    command: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 16V8l6 8V8"/>',
+    backspace: '<path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/>',
+    shift: '<path d="M12 4l7 8h-4v7H9v-7H5z"/>', enter: '<path d="M20 5v8H5M9 9l-4 4 4 4"/>',
+    eye: '<path d="M2.5 12c5-8 14-8 19 0-5 8-14 8-19 0z"/><circle cx="12" cy="12" r="2.5"/>',
+    eyeoff: '<path d="M2.5 12c5-8 14-8 19 0-5 8-14 8-19 0zM4 20L20 4"/>',
+    pin: '<path d="M9 3h6l-1 7 3 3v2H7v-2l3-3zM12 15v6"/>',
+  };
+  EFB.GLYPHS = ['globe', 'plane', 'map', 'radar', 'radio', 'headset', 'cloud', 'compass', 'fuel', 'truck', 'list', 'book', 'clock', 'camera', 'music', 'star', 'link', 'grid', 'pen', 'gear'];
+  EFB.icon = function (name) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = P[name] || P.globe; // constant strings from this file only
+    return s;
+  };
+  EFB.tile = function (a) {
+    const i = a.icon;
+    const inner = i.type === 'image' ? EFB.h('img', { src: i.value, alt: '', draggable: 'false' })
+      : i.type === 'text' ? EFB.h('span', { class: 'tile-text' }, i.value) : EFB.icon(i.value);
+    return EFB.h('span', { class: 'tile' + (i.type === 'image' ? ' has-img' : ''), style: { '--tile': a.color } }, inner);
+  };
+  EFB.iconBtn = (icon, label, fn, extra) => EFB.h('button', { class: 'ibtn', 'aria-label': label, title: label, onclick: fn, ...(extra || {}) }, EFB.icon(icon));
+})();
+</script>
+<script>
+/* appearance.js: themes, sizes, wallpaper. */
+(function () {
+  'use strict';
+  const root = document.documentElement;
+  const light = window.matchMedia('(prefers-color-scheme: light)');
+
+  // London-area VORs at their approximate real positions. Decorative, not for navigation.
+  const VOR = {
+    BPK: [51.75, -0.107], LAM: [51.646, 0.152], BNN: [51.726, -0.55], OCK: [51.305, -0.447], BIG: [51.331, 0.035], DVR: [51.163, 1.359],
+    DET: [51.304, 0.597], CLN: [51.848, 1.148], MID: [51.054, -0.625], GWC: [50.855, -0.757], SAM: [50.955, -1.345], CPT: [51.492, -1.22],
+    DTY: [52.18, -1.114], BKY: [51.99, 0.062], SFD: [50.76, 0.122], LYD: [50.999, 0.879], HON: [52.357, -1.663],
+  };
+  const LEGS = ['BPK-LAM', 'LAM-CLN', 'LAM-DET', 'DET-DVR', 'BIG-DET', 'BIG-LYD', 'LYD-DVR', 'OCK-BIG', 'OCK-MID', 'MID-GWC', 'MID-SFD', 'SFD-LYD', 'GWC-SAM', 'SAM-CPT', 'CPT-BNN', 'CPT-OCK', 'BNN-BPK', 'BPK-BKY', 'BKY-CLN', 'BNN-DTY', 'DTY-CPT', 'DTY-HON', 'DTY-BKY', 'HON-CPT', 'MID-SAM', 'CLN-DVR'];
+
+  function enroute() {
+    const xy = (id) => [((VOR[id][1] + 1.9) / 3.5) * 1600, ((52.45 - VOR[id][0]) / 1.95) * 1430 - 160];
+    let o = '';
+    for (let x = 0; x <= 1600; x += 229) o += `<path class="w-grid" d="M${x} -200V1300"/>`;
+    for (let y = -160; y <= 1300; y += 183) o += `<path class="w-grid" d="M0 ${y}H1600"/>`;
+    for (const leg of LEGS) {
+      const [a, b] = leg.split('-');
+      const [x1, y1] = xy(a), [x2, y2] = xy(b);
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const [la1, lo1] = VOR[a].map((d) => (d * Math.PI) / 180), [la2, lo2] = VOR[b].map((d) => (d * Math.PI) / 180);
+      const brg = Math.round(((Math.atan2(Math.sin(lo2 - lo1) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(lo2 - lo1)) * 180) / Math.PI + 360) % 360);
+      const nm = Math.round(3440 * Math.acos(Math.min(1, Math.sin(la1) * Math.sin(la2) + Math.cos(la1) * Math.cos(la2) * Math.cos(lo2 - lo1))));
+      let ang = (Math.atan2(uy, ux) * 180) / Math.PI; if (ang > 90 || ang < -90) ang += 180;
+      o += `<path class="w-leg" d="M${x1 + ux * 16} ${y1 + uy * 16}L${x2 - ux * 16} ${y2 - uy * 16}"/>`;
+      if (len > 150) o += `<text class="w-dist" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${ang})" y="-7">${String(brg).padStart(3, '0')}° ${nm}</text>`;
+    }
+    for (const id of Object.keys(VOR)) {
+      const [x, y] = xy(id);
+      const r = 11, hx = [0, 1, 2, 3, 4, 5].map((i) => `${x + r * Math.cos((i * Math.PI) / 3)},${y + r * Math.sin((i * Math.PI) / 3)}`).join(' ');
+      if (['LAM', 'OCK', 'DTY', 'LYD'].includes(id)) {
+        o += `<circle class="w-rose" cx="${x}" cy="${y}" r="76"/>`;
+        for (let d = 0; d < 360; d += 10) { const c = Math.cos((d * Math.PI) / 180), s = Math.sin((d * Math.PI) / 180), k = d % 30 ? 70 : 63; o += `<path class="w-rose" d="M${x + c * k} ${y + s * k}L${x + c * 76} ${y + s * 76}"/>`; }
+      }
+      o += `<polygon class="w-vor" points="${hx}"/><circle class="w-dot" cx="${x}" cy="${y}" r="2.5"/><text class="w-id" x="${x + 18}" y="${y + 5}">${id}</text>`;
+    }
+    return o;
+  }
+  function approach() {
+    let o = '<rect class="w-ground" y="430" width="1600" height="570"/><path class="w-hor" d="M0 430H1600"/>';
+    o += '<path class="w-rwy" d="M770 470L830 470L980 760L620 760Z"/>';
+    const p = (t) => 470 + 290 * t; // t: 0 far end, 1 threshold
+    for (let i = 0; i <= 14; i++) { const t = Math.pow(i / 14, 1.8), y = p(t), hw = 32 + 152 * t; o += `<circle class="w-edge" cx="${800 - hw}" cy="${y}" r="${1.2 + 3 * t}"/><circle class="w-edge" cx="${800 + hw}" cy="${y}" r="${1.2 + 3 * t}"/>`; }
+    for (let i = 0; i <= 12; i++) o += `<circle class="w-thr" cx="${620 + i * 30}" cy="764" r="4"/>`;
+    for (let i = 1; i <= 5; i++) { const y = 764 + i * 42 + i * i * 3, n = i === 3 ? 11 : 3, g = 14 + i * 4; for (let j = 0; j < n; j++) o += `<circle class="w-app" cx="${800 + (j - (n - 1) / 2) * g}" cy="${y}" r="${4 + i * 0.6}"/>`; }
+    for (let i = 0; i < 4; i++) o += `<circle class="${i < 2 ? 'w-app' : 'w-papi'}" cx="${505 + i * 24}" cy="690" r="5"/>`;
+    return o;
+  }
+
+  let photo = null;
+  function wallpaper() {
+    const t = EFB.state.theme, el = document.getElementById('wallpaper');
+    const kind = t.wallpaper === 'image' && !photo ? 'plain' : t.wallpaper;
+    el.className = 'wp-' + kind;
+    el.replaceChildren();
+    el.style.background = kind === 'color' ? t.color : '';
+    if (kind === 'enroute' || kind === 'approach') {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 1600 1000'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      s.innerHTML = kind === 'enroute' ? enroute() : approach();
+      el.append(s);
+    }
+    if (kind === 'image') el.append(EFB.h('img', { src: photo, alt: '' }));
+    el.style.setProperty('--blur', t.blur + 'px');
+    el.style.setProperty('--dim', t.dim / 100);
+  }
+  EFB.setPhoto = async (data) => { photo = data; return data ? EFB.big.set('wallpaper', data) : EFB.big.del('wallpaper'); };
+  EFB.getPhoto = () => photo;
+
+  function theme() {
+    const t = EFB.state.theme;
+    root.dataset.theme = t.mode === 'auto' ? (light.matches ? 'day' : 'deck') : t.mode;
+    root.dataset.accent = t.accent;
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--bar').trim();
+    wallpaper();
+  }
+  function size() {
+    const s = EFB.state.size;
+    root.style.fontSize = (16 * s.ui) / 100 + 'px';
+    root.style.setProperty('--icon-set', s.icon / 16 + 'rem');
+    root.classList.toggle('no-labels', !s.labels);
+    layout();
+  }
+  function layout() {
+    const d = EFB.state.size.dock, w = innerWidth, h = innerHeight;
+    root.dataset.dock = d === 'auto' ? (w > h && w >= 700 ? 'left' : 'bottom') : d;
+    root.classList.toggle('narrow', w / (EFB.state.size.ui / 100) < 720);
+    root.classList.toggle('short', h / (EFB.state.size.ui / 100) < 480);
+    EFB.emit('layout');
+  }
+  EFB.appearance = {
+    async init() {
+      theme(); size();
+      EFB.on('theme', theme); EFB.on('size', size);
+      light.addEventListener('change', theme);
+      addEventListener('resize', layout);
+      photo = (await EFB.big.get('wallpaper')) || null;
+      if (EFB.state.theme.wallpaper === 'image') wallpaper();
+    },
+  };
+})();
+</script>
+<script>
+/* shell.js: status bar, dock, opening and closing apps, shortcuts, connection checks. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  const $ = (id) => document.getElementById(id);
+  const views = {}; // id -> {el, ...}; kept alive so an embedded app keeps its place when you leave it
+  const PAGES = {}; // built-in pages register {render(el), show?()}
+  let current = 'home';
+  EFB.page = (id, def) => (PAGES[id] = def);
+
+  /* ---------- Clock ---------- */
+  EFB.time = function (d, utc, withSeconds) {
+    const c = EFB.state.clock;
+    const o = { hour: '2-digit', minute: '2-digit', hourCycle: utc || c.h24 ? 'h23' : 'h12', timeZone: utc ? 'UTC' : undefined };
+    if (withSeconds) o.second = '2-digit';
+    return new Intl.DateTimeFormat('en-GB', o).format(d);
+  };
+
+  /* ---------- Connection status ---------- */
+  EFB.up = { fenix: null, gsx: null };
+  async function check() {
+    if (document.hidden) return;
+    await Promise.all(['fenix', 'gsx'].map(async (id) => {
+      const url = EFB.linkUrl(id);
+      const ok = url && !EFB.blockedByHttps(url) ? await EFB.probe(url) : false;
+      if (url !== EFB.linkUrl(id)) return; // settings changed while we waited
+      if (EFB.up[id] !== ok) { EFB.up[id] = ok; EFB.emit('up', id); }
+    }));
+  }
+
+  /* ---------- Embedded apps ---------- */
+  const isLink = (id) => id === 'fenix' || id === 'gsx';
+  const urlOf = (a) => (isLink(a.id) ? EFB.linkUrl(a.id) : a.url);
+
+  EFB.frame = function (url, title) {
+    // Without allow-top-navigation, an embedded site cannot replace the EFB itself.
+    return h('iframe', {
+      src: url, title, referrerpolicy: 'no-referrer',
+      sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals allow-pointer-lock allow-storage-access-by-user-activation',
+      allow: 'fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; encrypted-media',
+    });
+  };
+  EFB.zoomFrame = function (f, z) {
+    const k = z / 100;
+    f.style.width = f.style.height = 100 / k + '%';
+    f.style.transform = `scale(${k})`;
+  };
+
+  function mountFrame(v, a) {
+    v.url = urlOf(a);
+    v.iframe = EFB.frame(v.url, a.name);
+    EFB.zoomFrame(v.iframe, a.zoom);
+    v.el.replaceChildren(v.iframe);
+  }
+  function offlinePanel(v, a, url) {
+    const l = EFB.state.links[a.id];
+    const tips = [];
+    if (!url) tips.push(`Enter the IP address of the PC running ${a.name}.`);
+    else if (EFB.blockedByHttps(url)) tips.push('This page was opened over https, and browsers block it from loading http addresses on your network. Open index.html from your device instead.');
+    else {
+      tips.push(a.id === 'fenix' ? 'Start the simulator and load the Fenix A320, then wait for the Fenix app to finish starting.' : 'Start the simulator with GSX running, and check that its remote control option is switched on.');
+      if (l.mode === 'localhost') tips.push('“localhost” means this device. On a tablet, switch to the IP address of your simulator PC.');
+      else tips.push('Check that this device is on the same network as the PC.', `Allow port ${l.port} through Windows Firewall for private networks.`);
+      tips.push('If your browser asks to access devices on your local network, allow it.');
+    }
+    v.iframe = null;
+    v.el.replaceChildren(h('div', { class: 'offline' }, h('div', { class: 'card' },
+      EFB.tile(a), h('h2', {}, url ? `${a.name} isn’t answering` : `${a.name} needs an address`),
+      url && h('p', { class: 'addr' }, url), h('ul', {}, tips.map((t) => h('li', {}, t))),
+      h('div', { class: 'btns' },
+        url && h('button', { class: 'btn primary', onclick: () => load(a.id) }, 'Try again'),
+        h('button', { class: url ? 'btn' : 'btn primary', onclick: () => EFB.openSettings('connections') }, 'Connection settings'),
+        url && h('button', { class: 'btn', onclick: () => mountFrame(v, a) }, 'Load anyway')))));
+  }
+  async function load(id) {
+    const a = EFB.app(id), v = views[id];
+    if (!a || !v) return;
+    const url = urlOf(a), turn = (v.turn = (v.turn || 0) + 1);
+    if (!isLink(id)) return mountFrame(v, a);
+    if (!url || EFB.blockedByHttps(url)) return offlinePanel(v, a, url);
+    v.iframe = null;
+    v.el.replaceChildren(h('div', { class: 'offline' }, h('p', { class: 'connecting' }, `Connecting to ${url}`)));
+    const ok = await EFB.probe(url);
+    if (views[id] !== v || v.turn !== turn || v.iframe) return;
+    if (EFB.up[id] !== ok) { EFB.up[id] = ok; EFB.emit('up', id); }
+    ok ? mountFrame(v, a) : offlinePanel(v, a, url);
+  }
+  // When a simulator comes online while its "isn't answering" page is open, load it.
+  EFB.on('up', (id) => { if (EFB.up[id] && views[id] && !views[id].iframe && current === id) load(id); });
+
+  EFB.popout = (url) => { if (url) window.open(url, '_blank', 'noopener,noreferrer'); };
+
+  /* ---------- Navigation ---------- */
+  EFB.go = function (id) {
+    const a = EFB.app(id);
+    if (id === 'notes') return EFB.notes.toggle();
+    if (a && !EFB.BUILTINS.includes(id) && a.open === 'window') return EFB.popout(a.url);
+    const hash = '#/' + id;
+    if (location.hash !== hash) location.hash = hash; // keeps the browser's Back button working
+    route(id);
+  };
+  const hashId = () => { try { return decodeURIComponent(location.hash.replace(/^#\//, '')) || 'home'; } catch (e) { return 'home'; } };
+  function route(id) {
+    const a = EFB.app(id);
+    if (id === 'notes' || (id !== 'home' && !a) || (a && !EFB.BUILTINS.includes(id) && a.open === 'window')) id = 'home';
+    current = id;
+    if (!views[id]) {
+      views[id] = { el: h('section', { class: 'view view-' + (PAGES[id] ? id : 'frame'), 'aria-label': a ? a.name : 'Home' }) };
+      $('stage').append(views[id].el);
+      if (PAGES[id]) PAGES[id].render(views[id].el); else load(id);
+    } else if (PAGES[id] && PAGES[id].show) PAGES[id].show();
+    for (const [k, v] of Object.entries(views)) { v.el.classList.toggle('active', k === id); v.el.inert = k !== id; }
+    if (EFB.notes.isFull()) EFB.notes.full(false);
+    document.title = a ? `${a.name} | ${EFB.state.title}` : EFB.state.title;
+    status(); dock();
+  }
+  EFB.current = () => current;
+  EFB.closeApp = function (id) {
+    if (views[id]) { views[id].el.remove(); delete views[id]; }
+    if (current === id) EFB.go('home'); else dock();
+  };
+  EFB.openSettings = (section, arg) => { EFB.settingsTarget = { section, arg }; EFB.go('settings'); };
+  function reload() {
+    const v = views[current];
+    if (!v) return;
+    if (PAGES[current]) { if (PAGES[current].reload) PAGES[current].reload(); return; }
+    load(current);
+  }
+  function setZoom(delta) {
+    const a = EFB.app(current), v = views[current];
+    a.zoom = Math.min(200, Math.max(50, a.zoom + delta));
+    if (v.iframe) EFB.zoomFrame(v.iframe, a.zoom);
+    EFB.save(); status();
+  }
+  function fullscreen() {
+    const d = document, el = d.documentElement;
+    const on = d.fullscreenElement || d.webkitFullscreenElement;
+    const fn = on ? d.exitFullscreen || d.webkitExitFullscreen : el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return EFB.toast('This browser does not support full screen.');
+    const r = fn.call(on ? d : el);
+    if (r && r.catch) r.catch(() => EFB.toast('The browser refused full screen.'));
+  }
+
+  /* ---------- Status bar ---------- */
+  let clockEl;
+  function status() {
+    const a = EFB.app(current), framed = a && !PAGES[current];
+    const dot = (id) => h('button', { class: 'link-dot', 'data-up': String(EFB.up[id]), title: 'Connection settings', onclick: () => EFB.openSettings('connections') },
+      h('i'), h('span', {}, id === 'fenix' ? 'Fenix' : 'GSX'), h('span', { class: 'sr' }, EFB.up[id] ? 'connected' : 'not connected'));
+    clockEl = h('span', { class: 'bar-clock' });
+    $('status').replaceChildren(
+      h('div', { class: 'bar-left' }, h('strong', {}, a ? a.name : EFB.state.title),
+        framed && h('div', { class: 'bar-tools' },
+          EFB.iconBtn('reload', 'Reload app', reload),
+          EFB.iconBtn('minus', 'Smaller', () => setZoom(-10)), h('span', { class: 'zoom' }, a.zoom + '%'), EFB.iconBtn('plus', 'Larger', () => setZoom(10)),
+          EFB.iconBtn('popout', 'Open in a new tab', () => EFB.popout(urlOf(a))),
+          EFB.iconBtn('gear', 'App settings', () => (isLink(current) ? EFB.openSettings('connections') : EFB.openSettings('apps', current))),
+          EFB.iconBtn('close', 'Close app', () => EFB.closeApp(current)))),
+      h('div', { class: 'bar-right' }, dot('fenix'), dot('gsx'), clockEl, EFB.iconBtn('expand', 'Full screen', fullscreen)));
+    tick();
+  }
+  function tick() {
+    if (clockEl) clockEl.textContent = EFB.time(new Date(), true, false) + 'z';
+    EFB.emit('tick');
+  }
+
+  /* ---------- Dock ---------- */
+  function dock() {
+    const btn = (label, face, fn, on, running) => h('button', { class: 'dock-btn', 'aria-label': label, title: label, 'aria-current': on ? 'page' : null, 'data-running': running || null, onclick: fn }, face);
+    $('dock').replaceChildren(
+      btn('Home', EFB.icon('home'), () => EFB.go('home'), current === 'home'),
+      h('div', { class: 'dock-apps' }, EFB.state.apps.filter((a) => a.dock && !a.hidden && a.id !== 'notes').map((a) =>
+        btn(a.name, EFB.tile(a), () => EFB.go(a.id), current === a.id, !!views[a.id] && !PAGES[a.id]))),
+      ...(EFB.state.osk.enabled ? [btn('On-screen keyboard', EFB.icon('keyboard'), () => EFB.osk.toggle(), EFB.osk.visible())] : []),
+      h('button', { class: 'dock-btn notes-btn', 'aria-label': 'Quick notes', title: 'Quick notes', 'aria-pressed': String(EFB.notes.isOpen()), onclick: () => EFB.notes.toggle() }, EFB.icon('pen')));
+  }
+
+  /* ---------- Keyboard shortcuts ---------- */
+  EFB.comboOf = (e) => (/^(Control|Alt|Shift|Meta|OS|AltGraph)/.test(e.key) || /^(Control|Alt|Shift|Meta|OS)/.test(e.code) || !e.code ? null
+    : (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.metaKey ? 'Meta+' : '') + e.code);
+  EFB.comboText = (c) => (c ? c.replace(/Key|Digit/g, '').replace('Meta', 'Cmd/Win').replace(/\+/g, ' + ') : 'Not set');
+  EFB.typing = (t) => !!t && (t.isContentEditable || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button)$/.test(t.type)) || t.tagName === 'TEXTAREA');
+  const ACTIONS = {
+    home: () => EFB.go('home'), notes: () => EFB.notes.toggle(), settings: () => EFB.go('settings'), fullscreen, reload,
+    keyboard: () => { if (!EFB.state.osk.enabled) { EFB.state.osk.enabled = true; EFB.save('osk'); EFB.osk.toggle(true); } else EFB.osk.toggle(); },
+  };
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || EFB.recording) return;
+    const combo = EFB.comboOf(e);
+    if (!combo) return;
+    const typing = EFB.typing(e.target);
+    if (!(typing && !/Ctrl|Alt|Meta/.test(combo) && !/^F\d/.test(combo))) {
+      const hit = Object.entries(EFB.state.shortcuts).find(([, c]) => c === combo);
+      if (hit) {
+        e.preventDefault();
+        if (e.repeat) return;
+        return hit[0].startsWith('app:') ? EFB.go(hit[0].slice(4)) : ACTIONS[hit[0]]();
+      }
+    }
+    if (EFB.notes.key(e, typing)) return;
+    if (e.key === 'Escape') { if (EFB.osk.visible()) EFB.osk.toggle(false); else if (EFB.notes.isOpen()) EFB.notes.toggle(false); }
+  });
+
+  /* ---------- Keep the screen on ---------- */
+  let lock = null;
+  async function awake() {
+    if (!navigator.wakeLock) return;
+    if (EFB.state.awake && !document.hidden && !lock) {
+      try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => (lock = null)); } catch (e) { lock = null; }
+    } else if (!EFB.state.awake && lock) lock.release();
+  }
+
+  EFB.shell = {
+    init() {
+      EFB.on('up', status); EFB.on('clock', status); EFB.on('title', () => { document.title = EFB.state.title; status(); });
+      EFB.on('apps', () => {
+        for (const id of Object.keys(views)) {
+          if (PAGES[id]) continue;
+          const a = EFB.app(id), v = views[id];
+          if (!a) EFB.closeApp(id); else if (!isLink(id) && v.url !== a.url) { v.el.remove(); delete views[id]; }
+        }
+        dock(); status();
+      });
+      EFB.on('links', () => { for (const id of ['fenix', 'gsx']) if (views[id] && views[id].url !== EFB.linkUrl(id)) { views[id].el.remove(); delete views[id]; } EFB.up.fenix = EFB.up.gsx = null; status(); dock(); check(); });
+      EFB.on('dock', dock); EFB.on('osk', dock); EFB.on('awake', awake);
+      addEventListener('hashchange', () => { if (hashId() !== current) route(hashId()); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); awake(); } });
+      setInterval(tick, 1000); setInterval(check, 15000);
+      route(hashId()); check(); awake();
+    },
+  };
+})();
+</script>
+<script>
+/* home.js: clock, flight strip and app grid. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  let root, big, local, date;
+
+  // The current flight, laid out like an ATC flight progress strip.
+  EFB.strip = function () {
+    const f = EFB.state.flight;
+    if (!f.dep && !f.arr) {
+      return h('div', { class: 'strip empty' }, h('p', {}, 'No flight loaded'),
+        h('button', { class: 'btn small', onclick: () => EFB.go('chartfox') }, 'Add a flight'));
+    }
+    const cell = (label, val, cls) => h('div', { class: 'cell ' + (cls || '') }, h('small', {}, label), h('b', {}, val || '–'));
+    return h('div', { class: 'strip' },
+      h('div', { class: 'strip-id' }, h('b', {}, f.callsign || 'FLIGHT'), h('span', {}, [f.type, f.level].filter(Boolean).join('  '))),
+      cell('Dep', f.dep), cell('Arr', f.arr), cell('Altn', f.alt),
+      f.route && h('div', { class: 'strip-route' }, f.route));
+  };
+
+  function grid() {
+    return h('div', { class: 'grid', onkeydown: arrows }, EFB.state.apps.filter((a) => !a.hidden).map((a) =>
+      h('button', { class: 'app', title: a.desc || null, 'data-app': a.id, onclick: () => EFB.go(a.id) },
+        h('span', { class: 'app-face' }, EFB.tile(a), (a.id === 'fenix' || a.id === 'gsx') && h('i', { class: 'dot', 'data-up': String(EFB.up[a.id]) })),
+        h('span', { class: 'app-name' }, a.name), a.desc && h('span', { class: 'app-desc' }, a.desc))));
+  }
+  function arrows(e) {
+    const all = [...e.currentTarget.querySelectorAll('.app')], i = all.indexOf(document.activeElement);
+    if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const top = all[0].offsetTop, cols = Math.max(1, all.filter((x) => x.offsetTop === top).length);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: all.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    if (all[to]) all[to].focus();
+  }
+  function draw() {
+    if (!root) return;
+    big = h('div', { class: 'big-clock' }); local = h('span', {}); date = h('span', {});
+    root.replaceChildren(h('div', { class: 'home' },
+      h('div', { class: 'home-top' },
+        h('div', { class: 'clock' }, big, h('div', { class: 'clock-sub' }, local, date)),
+        EFB.strip()),
+      grid()));
+    tick();
+  }
+  function tick() {
+    if (!big) return;
+    const d = new Date();
+    big.replaceChildren(EFB.time(d, true, EFB.state.clock.seconds), h('small', {}, 'UTC'));
+    local.textContent = EFB.time(d, false, false) + ' local';
+    date.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  }
+  EFB.page('home', { render(el) { root = el; draw(); } });
+  EFB.on('tick', tick);
+  for (const t of ['apps', 'clock', 'flight']) EFB.on(t, draw);
+  EFB.on('up', (id) => { const d = root && root.querySelector(`[data-app="${id}"] .dot`); if (d) d.dataset.up = String(EFB.up[id]); });
+  EFB.on('links', () => root && root.querySelectorAll('.dot').forEach((d) => (d.dataset.up = 'null')));
+})();
+</script>
+<script>
+/* notes.js: Quick notes, a drawing pad for ATC clearances that sits beside any app.
+   Ink is stored as vectors in page units (page width = 1000), so it stays sharp and
+   lined up with its form at any panel size. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  const W = 1000;
+  const INK = {
+    dark: { ink: '#f3f6f8', cyan: '#62cfe8', green: '#7be08f', amber: '#ffc552', red: '#ff7a70', bg: '#161d24', rule: '#33414d', label: '#8fa3b3' },
+    light: { ink: '#17222b', cyan: '#0a6f8f', green: '#1d7a37', amber: '#9a5b00', red: '#c22a20', bg: '#fbfaf4', rule: '#cfd3cc', label: '#66727a' },
+  };
+  const TEMPLATES = { blank: 'Blank', grid: 'Grid', craft: 'Clearance', atis: 'ATIS', vectors: 'Vectors', taxi: 'Taxi' };
+  EFB.NOTE_TEMPLATES = TEMPLATES;
+  const MAX_UNDO = 60;
+
+  let panel, canvas, ctx, bar, pageLabel;
+  let open = false, full = false, tool = 'pen', penSeen = false;
+  let pages = [], cur = 0, hist = new Map(), live = null, view = { s: 1, ox: 0, oy: 0 };
+  let ready = false;
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const newPage = (template) => ({ id: uid(), template: template || EFB.state.notes.template, h: aspect(), strokes: [] });
+  const page = () => pages[cur];
+  const past = () => { const id = page().id; if (!hist.has(id)) hist.set(id, { undo: [], redo: [] }); return hist.get(id); };
+  function aspect() {
+    if (!canvas || !canvas.clientWidth) return 1300;
+    return Math.round(Math.min(2600, Math.max(200, (W * canvas.clientHeight) / canvas.clientWidth)));
+  }
+  EFB.cleanPages = (raw) => (Array.isArray(raw) ? raw : []).filter((p) => p && Array.isArray(p.strokes)).slice(0, 500).map((p) => ({
+    id: uid(), template: TEMPLATES[p.template] ? p.template : 'blank', h: Number.isFinite(p.h) ? Math.min(2600, Math.max(200, p.h)) : 1300,
+    strokes: p.strokes.filter((s) => s && Array.isArray(s.p) && s.p.length >= 3 && s.p.length % 3 === 0 && s.p.every(Number.isFinite))
+      .map((s) => ({ c: INK.dark[s.c] ? s.c : 'ink', w: Number.isFinite(s.w) ? Math.min(20, Math.max(1, s.w)) : 4, p: s.p })),
+  }));
+
+  /* ---------- Saving ---------- */
+  let timer;
+  const flush = async () => { clearTimeout(timer); timer = null; if (ready) await EFB.big.set('notes', { pages, cur }); };
+  const saveSoon = () => { clearTimeout(timer); timer = setTimeout(flush, 350); };
+  EFB.notesData = () => ({ pages, cur });
+
+  /* ---------- Drawing ---------- */
+  const width = (s, pr) => s.w * (0.45 + 1.1 * pr);
+  // Draws the part of a stroke that point i completes: a curve between midpoints.
+  function seg(c, s, i) {
+    const p = s.p, x = p[i * 3], y = p[i * 3 + 1], r = p[i * 3 + 2];
+    c.lineWidth = width(s, r);
+    c.beginPath();
+    if (i === 0) { c.moveTo(x, y); c.lineTo(x + 0.01, y); }
+    else {
+      const x1 = p[i * 3 - 3], y1 = p[i * 3 - 2];
+      if (i === 1) c.moveTo(x1, y1); else c.moveTo((p[i * 3 - 6] + x1) / 2, (p[i * 3 - 5] + y1) / 2);
+      c.quadraticCurveTo(x1, y1, (x1 + x) / 2, (y1 + y) / 2);
+    }
+    c.stroke();
+  }
+  function stroke(c, s, pal) {
+    c.strokeStyle = pal[s.c]; c.lineCap = c.lineJoin = 'round';
+    const n = s.p.length / 3;
+    for (let i = 0; i < n; i++) seg(c, s, i);
+    tail(c, s);
+  }
+  function tail(c, s) {
+    const p = s.p, n = p.length;
+    if (n < 6) return;
+    c.beginPath(); c.moveTo((p[n - 6] + p[n - 3]) / 2, (p[n - 5] + p[n - 2]) / 2); c.lineTo(p[n - 3], p[n - 2]); c.stroke();
+  }
+  function form(c, pg, pal) {
+    const H = pg.h;
+    c.strokeStyle = pal.rule; c.lineWidth = 2; c.fillStyle = pal.label; c.textBaseline = 'top';
+    c.font = '600 24px system-ui, sans-serif';
+    const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+    const rows = (labels, y0, y1) => labels.forEach((t, i) => {
+      const y = y0 + ((y1 - y0) * i) / labels.length;
+      if (i || y0 > 0) line(0, y, W, y);
+      c.fillText(t, 20, y + 14);
+    });
+    if (pg.template === 'grid') { for (let x = 50; x < W; x += 50) line(x, 0, x, H); for (let y = 50; y < H; y += 50) line(0, y, W, y); }
+    if (pg.template === 'craft') rows(['Cleared to', 'Route / SID', 'Altitude', 'Frequency', 'Squawk'], 0, H);
+    if (pg.template === 'atis') {
+      const y = H / 5; line(W / 2, 0, W / 2, y); c.fillText('Runway', W / 2 + 20, 14);
+      rows(['Information', 'Wind', 'Visibility / cloud', 'Temp / dew point', 'QNH'], 0, H);
+    }
+    if (pg.template === 'vectors') {
+      ['Heading', 'Altitude', 'Speed', 'Frequency'].forEach((t, i) => { if (i) line((W / 4) * i, 0, (W / 4) * i, H); c.fillText(t, (W / 4) * i + 16, 14); });
+      const n = Math.max(3, Math.round((H - 56) / 130)); for (let i = 0; i < n; i++) line(0, 56 + ((H - 56) * i) / n, W, 56 + ((H - 56) * i) / n);
+    }
+    if (pg.template === 'taxi') { const y = Math.min(260, H * 0.25); line(W / 2, 0, W / 2, y); c.fillText('Runway', 20, 14); c.fillText('Holding point', W / 2 + 20, 14); line(0, y, W, y); c.fillText('Taxi via', 20, y + 14); }
+  }
+  const palette = () => INK[EFB.state.notes.paper];
+  function redraw() {
+    if (!open || !canvas.clientWidth || !page()) return;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight, r = Math.min(3, devicePixelRatio || 1);
+    if (canvas.width !== Math.round(cw * r) || canvas.height !== Math.round(ch * r)) { canvas.width = Math.round(cw * r); canvas.height = Math.round(ch * r); }
+    const pg = page(), pal = palette();
+    if (!pg.strokes.length && !live) pg.h = aspect(); // an empty page takes the shape of the panel
+    const s = Math.min(cw / W, ch / pg.h);
+    view = { s, ox: (cw - W * s) / 2, oy: (ch - pg.h * s) / 2 };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(s * r, 0, 0, s * r, view.ox * r, view.oy * r);
+    paint(ctx, pg, pal);
+    if (live) stroke(ctx, live, pal);
+  }
+  function paint(c, pg, pal) {
+    c.save(); c.beginPath(); c.rect(0, 0, W, pg.h); c.clip();
+    c.fillStyle = pal.bg; c.fillRect(0, 0, W, pg.h);
+    form(c, pg, pal);
+    for (const s of pg.strokes) stroke(c, s, pal);
+    c.restore();
+  }
+
+  /* ---------- Editing ---------- */
+  function commit(strokes) {
+    const p = past();
+    p.undo.push(page().strokes); if (p.undo.length > MAX_UNDO) p.undo.shift();
+    p.redo = [];
+    page().strokes = strokes;
+    after();
+  }
+  function step(from, to) {
+    const p = past();
+    if (!p[from].length) return;
+    p[to].push(page().strokes); page().strokes = p[from].pop();
+    after();
+  }
+  function after() { redraw(); toolbar(); saveSoon(); }
+
+  let active = null, erasing = false, before = null;
+  const at = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - view.ox) / view.s, (e.clientY - b.top - view.oy) / view.s]; };
+  function rub(x, y) {
+    const r = 14 / Math.max(view.s, 0.2) / 1.5;
+    const keep = page().strokes.filter((s) => {
+      const p = s.p, lim = r + s.w;
+      for (let i = 0; i < p.length; i += 3) {
+        const ax = p[i], ay = p[i + 1], bx = i + 3 < p.length ? p[i + 3] : ax, by = i + 3 < p.length ? p[i + 4] : ay;
+        const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+        const t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+        if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < lim) return false;
+      }
+      return true;
+    });
+    if (keep.length !== page().strokes.length) { page().strokes = keep; redraw(); }
+  }
+  function down(e) {
+    if (!ready) return; // saved pages are still loading
+    const mode = EFB.state.notes.input;
+    if (e.pointerType === 'pen') penSeen = true;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    // Palm rejection: once a stylus has been used, fingers and palms are ignored.
+    if (e.pointerType === 'touch' && (mode === 'pen' || (mode === 'auto' && penSeen))) return;
+    if (active !== null) { if (e.pointerType !== 'pen') return; cancel(); }
+    active = e.pointerId;
+    try { canvas.setPointerCapture(active); } catch (x) { /* pointer already gone */ }
+    const [x, y] = at(e);
+    erasing = tool === 'eraser' || (e.pointerType === 'pen' && (e.buttons & 32) !== 0);
+    if (erasing) { before = page().strokes; rub(x, y); return; }
+    live = { c: EFB.state.notes.color, w: EFB.state.notes.width, p: [] };
+    ctx.strokeStyle = palette()[live.c]; ctx.lineCap = ctx.lineJoin = 'round';
+    add(e);
+  }
+  function add(e) {
+    const [x, y] = at(e), p = live.p, n = p.length;
+    if (x < 0 || y < 0 || x > W || y > page().h) return;
+    if (n && Math.hypot(x - p[n - 3], y - p[n - 2]) < 1.2) return;
+    const pr = e.pointerType === 'pen' && e.pressure ? e.pressure : 0.5;
+    p.push(+x.toFixed(1), +y.toFixed(1), +pr.toFixed(2));
+    seg(ctx, live, p.length / 3 - 1);
+  }
+  function move(e) {
+    if (e.pointerId !== active) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const v of evs.length ? evs : [e]) { if (erasing) rub(...at(v)); else add(v); }
+  }
+  function up(e) {
+    if (e.pointerId !== active) return;
+    active = null;
+    if (erasing) {
+      const now = page().strokes; erasing = false;
+      if (now !== before) { page().strokes = before; commit(now); }
+    } else if (live) { const s = live; live = null; if (s.p.length) commit([...page().strokes, s]); }
+  }
+  function cancel(e) {
+    if (e && e.pointerId !== active) return;
+    active = null; live = null;
+    if (erasing) { page().strokes = before; erasing = false; }
+    redraw();
+  }
+
+  /* ---------- Pages ---------- */
+  function turn(i) { cancel(); cur = Math.max(0, Math.min(pages.length - 1, i)); after(); }
+  function addPage(t) {
+    cancel();
+    if (!page().strokes.length) { page().template = t || EFB.state.notes.template; return after(); } // reuse an unused page
+    pages.push(newPage(t)); cur = pages.length - 1; after();
+  }
+  function removePage() {
+    cancel();
+    const gone = page(), i = cur;
+    pages.splice(i, 1); if (!pages.length) pages.push(newPage()); cur = Math.min(i, pages.length - 1);
+    after();
+    if (gone.strokes.length) EFB.toast('Page deleted', 'Undo', () => { pages.splice(i, 0, gone); cur = i; after(); });
+  }
+  function exportPng() {
+    const pg = page(), c = document.createElement('canvas'), k = 1.6;
+    c.width = W * k; c.height = pg.h * k;
+    const x = c.getContext('2d'); x.scale(k, k); paint(x, pg, palette());
+    c.toBlob((b) => EFB.download(b, `atc-note-${new Date().toISOString().slice(0, 16).replace(/:/g, '')}.png`));
+  }
+
+  /* ---------- Panel ---------- */
+  const set = (k, v) => { EFB.state.notes[k] = v; EFB.save(); after(); };
+  function toolbar() {
+    if (!bar || !page()) return;
+    const n = EFB.state.notes, pal = palette(), p = past();
+    const tb = (icon, label, fn, on, off) => EFB.iconBtn(icon, label, fn, { 'aria-pressed': on === undefined ? null : String(on), disabled: off || null });
+    const short = document.documentElement.classList.contains('short'); // no height to spare: forms share the bottom row
+    const chips = () => h('div', { class: 'chips' }, Object.entries(TEMPLATES).map(([k, t]) => h('button', { class: 'chip', 'aria-label': t + ' form', 'aria-pressed': String(page().template === k), onclick: () => { if (page().strokes.length && page().template !== k) addPage(k); else { page().template = k; after(); } } }, t)));
+    const focus = bar.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+    bar.replaceChildren(...[
+      h('div', { class: 'nt-row' },
+        tb('pen', 'Pen (P)', () => { tool = 'pen'; toolbar(); }, tool === 'pen'), tb('eraser', 'Eraser (E)', () => { tool = 'eraser'; toolbar(); }, tool === 'eraser'),
+        h('span', { class: 'swatches' }, ['ink', 'cyan', 'green', 'amber', 'red'].map((c) => h('button', { class: 'swatch', style: { '--c': pal[c] }, 'aria-label': c === 'ink' ? 'Default ink' : c + ' ink', 'aria-pressed': String(n.color === c && tool === 'pen'), onclick: () => { tool = 'pen'; set('color', c); } }))),
+        h('span', { class: 'swatches' }, [[2.5, 'Fine'], [4, 'Medium'], [8, 'Thick']].map(([w, t]) => h('button', { class: 'nib', style: { '--w': w + 1 + 'px' }, 'aria-label': t + ' line', 'aria-pressed': String(n.width === w), onclick: () => { tool = 'pen'; set('width', w); } }))),
+        h('span', { class: 'grow' }),
+        tb('undo', 'Undo (Ctrl+Z)', () => step('undo', 'redo'), undefined, !p.undo.length), tb('redo', 'Redo (Ctrl+Y)', () => step('redo', 'undo'), undefined, !p.redo.length),
+        tb('expand', full ? 'Exit full size' : 'Full size', () => EFB.notes.full(!full), full), tb('close', 'Close notes', () => EFB.notes.toggle(false))),
+      !short && h('div', { class: 'nt-row' }, chips())].filter(Boolean));
+    if (focus) { const b = [...bar.querySelectorAll('button')].find((x) => x.getAttribute('aria-label') === focus); if (b) b.focus({ preventScroll: true }); }
+    pageLabel.replaceChildren(
+      tb('left', 'Previous page', () => turn(cur - 1), undefined, cur === 0), h('span', { class: 'count' }, `${cur + 1} / ${pages.length}`), tb('right', 'Next page', () => turn(cur + 1), undefined, cur === pages.length - 1),
+      h('button', { class: 'btn small', 'aria-label': 'New page', onclick: () => addPage() }, 'New'), short ? chips() : h('span', { class: 'grow' }),
+      h('button', { class: 'btn small', disabled: !page().strokes.length || null, onclick: () => commit([]) }, 'Clear'),
+      tb('download', 'Save page as image', exportPng), tb('trash', 'Delete page', removePage));
+  }
+  function place() {
+    const n = EFB.state.notes, root = document.documentElement.classList, over = full || root.contains('narrow') || root.contains('short');
+    document.getElementById('work').dataset.notes = open ? (over ? 'over' : n.side) : 'off';
+    panel.style.setProperty('--np', n.size + '%');
+    panel.hidden = !open;
+    document.getElementById('stage').inert = open && over;
+    requestAnimationFrame(redraw);
+  }
+  function resizer() {
+    const move = (e) => {
+      const b = document.getElementById('work').getBoundingClientRect(), s = EFB.state.notes.side;
+      const f = s === 'right' ? (b.right - e.clientX) / b.width : s === 'left' ? (e.clientX - b.left) / b.width : (b.bottom - e.clientY) / b.height;
+      nudge(f * 100);
+    };
+    const nudge = (v) => { EFB.state.notes.size = Math.round(Math.max(20, Math.min(80, v))); grip.setAttribute('aria-valuenow', EFB.state.notes.size); place(); };
+    const grip = h('div', {
+      class: 'grip', role: 'separator', tabindex: '0', 'aria-label': 'Resize notes', 'aria-valuemin': 20, 'aria-valuemax': 80, 'aria-valuenow': EFB.state.notes.size,
+      onpointerdown: (e) => { grip.setPointerCapture(e.pointerId); grip.addEventListener('pointermove', move); e.preventDefault(); },
+      onlostpointercapture: () => { grip.removeEventListener('pointermove', move); EFB.save(); },
+      onkeydown: (e) => {
+        const grow = { right: 'ArrowLeft', left: 'ArrowRight', bottom: 'ArrowUp' }[EFB.state.notes.side], shrink = { right: 'ArrowRight', left: 'ArrowLeft', bottom: 'ArrowDown' }[EFB.state.notes.side];
+        if (e.key === grow || e.key === shrink) { e.preventDefault(); nudge(EFB.state.notes.size + (e.key === grow ? 4 : -4)); EFB.save(); }
+      },
+    });
+    return grip;
+  }
+
+  EFB.notes = {
+    isOpen: () => open, isFull: () => full,
+    toggle(v) {
+      open = v === undefined ? !open : v;
+      if (!open) { cancel(); full = false; flush(); }
+      place(); if (open && ready) toolbar();
+      EFB.emit('dock');
+    },
+    async replace(raw) { pages = EFB.cleanPages(raw.pages); if (!pages.length) pages = [newPage()]; cur = Math.min(pages.length - 1, Math.max(0, raw.cur | 0)); hist = new Map(); await flush(); },
+    full(v) { full = v; place(); toolbar(); },
+    key(e, typing) {
+      if (!open || typing || !ready) return false;
+      const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+      const run = mod && k === 'z' ? () => (e.shiftKey ? step('redo', 'undo') : step('undo', 'redo')) : mod && k === 'y' ? () => step('redo', 'undo')
+        : mod || e.altKey ? null : { p: () => { tool = 'pen'; toolbar(); }, e: () => { tool = 'eraser'; toolbar(); }, pageup: () => turn(cur - 1), pagedown: () => turn(cur + 1) }[k];
+      if (!run) return false;
+      e.preventDefault(); run(); return true;
+    },
+    async init() {
+      panel = document.getElementById('notes');
+      canvas = h('canvas', { class: 'pad', 'aria-label': 'Drawing area', onpointerdown: down, onpointermove: move, onpointerup: up, onpointercancel: cancel });
+      ctx = canvas.getContext('2d');
+      // iPadOS starts Scribble, selection and the magnifier from raw touch events.
+      for (const t of ['touchstart', 'touchmove']) canvas.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      bar = h('div', { class: 'nt-bar' }); pageLabel = h('div', { class: 'nt-row nt-foot' });
+      panel.append(resizer(), h('div', { class: 'nt-main' }, bar, h('div', { class: 'pad-wrap' }, canvas), pageLabel));
+      new ResizeObserver(() => redraw()).observe(canvas);
+      EFB.on('layout', () => { place(); toolbar(); }); EFB.on('notes', () => { place(); toolbar(); });
+      addEventListener('pagehide', flush);
+      document.addEventListener('visibilitychange', () => { if (document.hidden && timer) flush(); });
+      const saved = (await EFB.big.get('notes')) || {};
+      pages = EFB.cleanPages(saved.pages); if (!pages.length) pages = [newPage()];
+      cur = Math.min(pages.length - 1, Math.max(0, saved.cur | 0));
+      ready = true;
+      if (open) { toolbar(); redraw(); }
+    },
+  };
+})();
+</script>
+<script>
+/* chartfox.js: flight details, SimBrief import, and ChartFox airport pages. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  let root, shown = null;
+  const cf = () => EFB.state.chartfox;
+  const urlFor = (icao) => cf().link.replace('{ICAO}', encodeURIComponent(icao));
+
+  function openAirport(raw) {
+    const icao = EFB.icao(raw);
+    if (!EFB.isIcao(icao)) return EFB.toast('Enter a four-letter ICAO code, such as EGLL.');
+    cf().recent = [icao, ...cf().recent.filter((x) => x !== icao)].slice(0, 8);
+    EFB.save();
+    if (cf().open === 'embed') shown = icao; else EFB.popout(urlFor(icao));
+    draw();
+  }
+
+  EFB.importSimBrief = async function () {
+    const user = EFB.state.simbrief.user.trim();
+    if (!user) { EFB.toast('Add your SimBrief username first.'); EFB.openSettings('flight'); return; }
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try {
+      const key = /^\d+$/.test(user) ? 'userid' : 'username';
+      const r = await fetch(`https://www.simbrief.com/api/xml.fetcher.php?${key}=${encodeURIComponent(user)}&json=v2`, { signal: c.signal, credentials: 'omit' });
+      if (r.status === 400) return EFB.toast('SimBrief has no flight plan for that username or pilot ID.');
+      if (!r.ok) throw new Error(r.status);
+      const o = await r.json();
+      const s = (x) => (typeof x === 'string' || typeof x === 'number' ? String(x) : '');
+      const alt = Array.isArray(o.alternate) ? o.alternate[0] : o.alternate;
+      const g = o.general || {}, ft = +s(g.initial_altitude);
+      const f = {
+        callsign: (s(o.atc && o.atc.callsign) || s(g.icao_airline) + s(g.flight_number)).slice(0, 12),
+        dep: EFB.icao(s(o.origin && o.origin.icao_code)), arr: EFB.icao(s(o.destination && o.destination.icao_code)), alt: EFB.icao(s(alt && alt.icao_code)),
+        type: s(o.aircraft && (o.aircraft.icaocode || o.aircraft.icao_code)).slice(0, 8), level: ft ? 'FL' + String(Math.round(ft / 100)).padStart(3, '0') : '', route: s(g.route).slice(0, 2000),
+      };
+      if (!f.dep || !f.arr) throw new Error('unexpected reply');
+      EFB.state.flight = f; EFB.save('flight');
+      EFB.toast(`Imported ${f.callsign} ${f.dep} to ${f.arr}`);
+    } catch (e) { EFB.toast('Could not reach SimBrief. Check your internet connection, or type the flight in by hand.'); }
+    finally { clearTimeout(t); }
+  };
+
+  function airport(icao, role) {
+    const pinned = cf().pins.includes(icao);
+    return h('div', { class: 'airport' + (shown === icao ? ' on' : '') },
+      h('button', { class: 'airport-open', onclick: () => openAirport(icao) }, role && h('small', {}, role), h('b', {}, icao)),
+      EFB.iconBtn('star', pinned ? `Unpin ${icao}` : `Pin ${icao}`, () => {
+        cf().pins = pinned ? cf().pins.filter((x) => x !== icao) : [...cf().pins, icao].slice(-24);
+        EFB.save(); draw();
+      }, { 'aria-pressed': String(pinned) }));
+  }
+  function flightForm() {
+    const f = EFB.state.flight;
+    const field = (k, label, max, icao) => h('label', { class: 'mini' }, h('span', {}, label), h('input', {
+      type: 'text', value: f[k], maxlength: max, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done',
+      onchange: (e) => { f[k] = icao ? EFB.icao(e.target.value) : e.target.value.trim().toUpperCase(); e.target.value = f[k]; EFB.save('flight'); },
+    }));
+    return h('form', { class: 'flight-form', onsubmit: (e) => { e.preventDefault(); document.activeElement.blur(); } },
+      field('callsign', 'Callsign', 12), field('dep', 'Departure', 4, true), field('arr', 'Arrival', 4, true), field('alt', 'Alternate', 4, true), field('type', 'Aircraft', 8), field('level', 'Level', 8),
+      h('button', { hidden: true, type: 'submit' }));
+  }
+  const search = () => {
+    const input = h('input', { type: 'text', placeholder: 'ICAO code', maxlength: 4, 'aria-label': 'Airport ICAO code', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go' });
+    return h('form', { class: 'search', onsubmit: (e) => { e.preventDefault(); openAirport(input.value); } }, input, h('button', { class: 'btn primary', type: 'submit' }, 'Open charts'));
+  };
+
+  function draw() {
+    if (!root) return;
+    const f = EFB.state.flight, c = cf();
+    if (c.open !== 'embed') shown = null;
+    const quick = [[f.dep, 'Departure'], [f.arr, 'Arrival'], [f.alt, 'Alternate']].filter(([x]) => EFB.isIcao(x));
+    if (shown) {
+      const old = root.querySelector('iframe');
+      const keep = old && old.dataset.icao === shown ? old : null;
+      const strip = h('div', { class: 'cf-strip' },
+        h('button', { class: 'btn small', onclick: () => { shown = null; draw(); } }, 'Back'),
+        [...new Set([shown, ...quick.map(([x]) => x), ...c.pins])].map((x) => h('button', { class: 'chip', 'aria-pressed': String(x === shown), onclick: () => openAirport(x) }, x)),
+        h('span', { class: 'grow' }), h('button', { class: 'btn small', onclick: () => EFB.popout(urlFor(shown)) }, 'Open in a new tab'));
+      if (keep) { root.querySelector('.cf-strip').replaceWith(strip); return; }
+      const fr = EFB.frame(urlFor(shown), 'ChartFox ' + shown); fr.dataset.icao = shown;
+      root.replaceChildren(h('div', { class: 'cf-view' }, strip, h('div', { class: 'cf-frame' }, fr)));
+      return;
+    }
+    const group = (title, list) => list.length ? h('section', {}, h('h2', {}, title), h('div', { class: 'airports' }, list)) : null;
+    const seg = EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], c.open, (v) => { c.open = v; EFB.save(); draw(); }, 'Open charts');
+    root.replaceChildren(h('div', { class: 'page' },
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Your flight'),
+        h('div', { class: 'btns' },
+          h('button', { class: 'btn small', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Importing'; await EFB.importSimBrief(); draw(); } }, 'Import from SimBrief'),
+          (f.dep || f.arr || f.callsign) && h('button', { class: 'btn small', onclick: () => { const old = f; EFB.state.flight = EFB.defaults().flight; EFB.save('flight'); EFB.toast('Flight cleared', 'Undo', () => { EFB.state.flight = old; EFB.save('flight'); }); } }, 'Clear'))),
+        flightForm(), f.route && h('p', { class: 'route' }, f.route)),
+      search(),
+      group('This flight', quick.map(([x, r]) => airport(x, r))),
+      group('Pinned', c.pins.map((x) => airport(x))),
+      group('Recent', c.recent.filter((x) => !c.pins.includes(x)).map((x) => airport(x))),
+      h('section', { class: 'cf-how' }, h('h2', {}, 'Open charts'), seg,
+        h('p', { class: 'hint' }, c.open === 'embed' ? 'If ChartFox stays blank or won’t let you log in here, switch back to a new tab. Browsers often block logins for sites shown inside another page.' : 'You stay logged in to ChartFox in your browser as normal.'))));
+  }
+  EFB.page('chartfox', { render(el) { root = el; draw(); }, show: () => { if (!shown) draw(); }, reload() { const f = root.querySelector('iframe'); if (f) f.src = f.src; } });
+  EFB.on('flight', () => {
+    if (!root) return;
+    // Keep the caret where it is when a field in the form triggered this.
+    const i = [...root.querySelectorAll('.flight-form input')].indexOf(document.activeElement);
+    draw();
+    if (i >= 0) root.querySelectorAll('.flight-form input')[i].focus();
+  });
+})();
+</script>
+<script>
+/* osk.js: optional on-screen keyboard for JamieEFB's own text boxes.
+   Browsers do not let a page type into another site, so embedded apps use the device's keyboard. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  const LETTERS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  const SYMBOLS = ['1234567890', '!@#$%^&*()', '-_=+[]{}\\|', ';:\'"<>?~`'];
+  let box, target = null, shown = false, shift = false, sym = false, lastTouch = matchMedia('(pointer: coarse)').matches, changed = false, rep;
+  const on = () => EFB.state.osk.enabled;
+  const inputs = () => document.querySelectorAll('#efb input[type=text]');
+
+  function type(ch) {
+    if (!target || !target.isConnected) return;
+    const t = target, a = t.selectionStart, b = t.selectionEnd;
+    if (ch === null) { if (a === b && a === 0) return; t.setRangeText('', a === b ? a - 1 : a, b, 'end'); }
+    else {
+      if (t.maxLength > 0 && t.value.length - (b - a) + ch.length > t.maxLength) return;
+      t.setRangeText(ch, a, b, 'end');
+    }
+    changed = true;
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function caret(d) { if (target) { const p = Math.max(0, Math.min(target.value.length, (d < 0 ? target.selectionStart : target.selectionEnd) + d)); target.setSelectionRange(p, p); } }
+  // Browsers only fire "change" for real typing, so send it when our own typing is finished.
+  function done() { if (changed && target) { changed = false; target.dispatchEvent(new Event('change', { bubbles: true })); } }
+  function enter() {
+    const t = target; done();
+    if (t && t.form && t.isConnected) t.form.requestSubmit(); else if (t) t.blur();
+  }
+  function key(face, label, fn, cls, repeat) {
+    const stop = () => { clearTimeout(rep); clearInterval(rep); };
+    return h('button', {
+      class: 'key ' + (cls || ''), 'aria-label': label, tabindex: '-1',
+      onpointerdown: (e) => { e.preventDefault(); stop(); fn(); if (repeat) rep = setTimeout(() => (rep = setInterval(fn, 60)), 400); }, // preventDefault keeps focus in the text box
+      onpointerup: stop, onpointercancel: stop, onpointerleave: stop, onmousedown: (e) => e.preventDefault(),
+      onclick: (e) => { if (e.detail === 0) fn(); }, // assistive technology clicks have no pointer event
+    }, face);
+  }
+  function draw() {
+    const rows = (sym ? SYMBOLS : LETTERS).map((r) => [...r].map((c) => { const x = shift && !sym ? c.toUpperCase() : c; return key(x, x, () => { type(x); if (shift) { shift = false; draw(); } }); }));
+    if (!sym) rows[3].unshift(key(EFB.icon('shift'), 'Shift', () => { shift = !shift; draw(); }, 'wide' + (shift ? ' on' : '')));
+    rows[3].push(key(EFB.icon('backspace'), 'Backspace', () => type(null), 'wide', true));
+    rows.push([key(sym ? 'ABC' : '#+=', sym ? 'Letters' : 'Symbols', () => { sym = !sym; draw(); }, 'wide'), key('/', 'Slash', () => type('/')), key(':', 'Colon', () => type(':')),
+      key('', 'Space', () => type(' '), 'space'), key('.', 'Full stop', () => type('.')), key('-', 'Hyphen', () => type('-')),
+      key(EFB.icon('left'), 'Move left', () => caret(-1), '', true), key(EFB.icon('right'), 'Move right', () => caret(1), '', true),
+      key(EFB.icon('enter'), 'Enter', enter, 'wide accent'), key(EFB.icon('down'), 'Hide keyboard', () => EFB.osk.toggle(false), 'wide')]);
+    box.replaceChildren(...rows.map((r) => h('div', { class: 'krow' }, r)));
+    box.style.setProperty('--k', EFB.state.osk.size / 100);
+  }
+  function reveal() { if (target) requestAnimationFrame(() => target && target.scrollIntoView({ block: 'center' })); }
+
+  EFB.osk = {
+    visible: () => shown,
+    // inputmode=none stops the device's own keyboard appearing over ours.
+    prepare(el) { if (el.type !== 'text') return; if (on()) el.setAttribute('inputmode', 'none'); else if (el.getAttribute('inputmode') === 'none') el.setAttribute('inputmode', el.dataset.mode || 'text'); },
+    toggle(v) {
+      const next = (v === undefined ? !shown : v) && on();
+      if (next === shown) return;
+      shown = next; box.hidden = !shown;
+      if (shown) { shift = sym = false; draw(); reveal(); }
+      EFB.emit('dock');
+    },
+    init() {
+      box = document.getElementById('osk');
+      addEventListener('pointerdown', (e) => {
+        if (box.contains(e.target)) return;
+        lastTouch = e.pointerType !== 'mouse';
+        if (e.target === target && on() && lastTouch) EFB.osk.toggle(true); // tapping a focused box again brings it back
+      }, true);
+      document.addEventListener('focusin', (e) => {
+        if (e.target.tagName !== 'INPUT' || e.target.type !== 'text') return;
+        target = e.target; changed = false;
+        if (on() && (EFB.state.osk.when === 'always' || lastTouch)) { EFB.osk.toggle(true); reveal(); }
+      });
+      document.addEventListener('focusout', (e) => {
+        if (e.target !== target) return;
+        done(); target = null;
+        setTimeout(() => { if (!target && !EFB.typing(document.activeElement)) EFB.osk.toggle(false); }, 120);
+      });
+      EFB.on('osk', () => { inputs().forEach(EFB.osk.prepare); if (!on()) EFB.osk.toggle(false); else if (shown) draw(); });
+    },
+  };
+})();
+</script>
+<script>
+/* settings.js: the Settings app, including the add-an-app form. */
+(function () {
+  'use strict';
+  const { h } = EFB;
+  const S = () => EFB.state;
+  let root, body, nav, section = 'connections', editing = null;
+
+  /* ---------- Controls ---------- */
+  EFB.seg = function (opts, value, fn, label) {
+    const el = h('div', { class: 'seg', role: 'group', 'aria-label': label });
+    opts.forEach(([v, t]) => el.append(h('button', { 'aria-pressed': String(v === value), onclick: (e) => { for (const b of el.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); fn(v); } }, t)));
+    return el;
+  };
+  const toggle = (value, fn, label) => h('button', { class: 'switch', role: 'switch', 'aria-checked': String(!!value), 'aria-label': label, onclick: (e) => { const v = e.currentTarget.getAttribute('aria-checked') !== 'true'; e.currentTarget.setAttribute('aria-checked', String(v)); fn(v); } }, h('i'));
+  const slider = (value, min, max, step, unit, fn, label, live = true) => {
+    const out = h('output', {}, value + unit);
+    const inp = h('input', { type: 'range', min, max, step, 'aria-label': label, oninput: (e) => { out.textContent = e.target.value + unit; if (live) fn(+e.target.value); }, onchange: (e) => fn(+e.target.value) });
+    inp.value = value;
+    return h('div', { class: 'slider' }, inp, out);
+  };
+  const row = (title, hint, control, stack) => h('div', { class: 'row' + (stack ? ' stack' : '') }, h('div', { class: 'row-text' }, h('span', {}, title), hint && h('small', {}, hint)), control);
+  const card = (title, ...kids) => h('section', { class: 'card' }, title && h('h2', {}, title), kids);
+  const text = (props) => h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', ...props });
+  function field(label, input, hint) {
+    const id = 'f' + Math.random().toString(36).slice(2), err = h('small', { class: 'err', id: id + 'e', role: 'alert' });
+    input.id = id; input.setAttribute('aria-describedby', id + 'e');
+    const el = h('div', { class: 'field' }, h('label', { for: id }, label), input, hint && h('small', {}, hint), err);
+    return { el, input, error(m) { err.textContent = m || ''; input.toggleAttribute('aria-invalid', !!m); if (m) input.setAttribute('aria-invalid', 'true'); } };
+  }
+  const pick = (accept, fn) => { const i = h('input', { type: 'file', accept, onchange: () => i.files[0] && fn(i.files[0]) }); i.click(); };
+  const confirmTwice = (label, sure, fn) => h('button', { class: 'btn danger', onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure) return fn(); b.dataset.sure = 1; b.textContent = sure; setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 4000); } }, label);
+
+  /* ---------- Connections ---------- */
+  function connection(id) {
+    const a = EFB.app(id), l = S().links[id];
+    const status = h('p', { class: 'addr', role: 'status' });
+    const show = (m) => { const u = EFB.linkUrl(id); status.textContent = m || u || 'Enter an IP address to finish setting this up.'; };
+    const ip = field('IP address', text({ value: l.ip, placeholder: '192.168.1.20', inputmode: 'decimal', 'data-mode': 'decimal' }), 'On the simulator PC, open Command Prompt, run ipconfig, and use the IPv4 address.');
+    const port = field('Port', text({ value: l.port, maxlength: 5, inputmode: 'numeric', 'data-mode': 'numeric' }), `Default ${EFB.defaults().links[id].port}`);
+    const save = () => { EFB.save('links'); show(); };
+    ip.input.addEventListener('change', () => {
+      const v = ip.input.value.trim(), p = v && EFB.parseHost(v);
+      if (v && !p) return ip.error('That isn’t a valid address. Use four numbers from 0 to 255, such as 192.168.1.20.');
+      ip.error(); l.ip = p ? p.host : ''; ip.input.value = l.ip;
+      if (p && p.port) { l.port = p.port; port.input.value = p.port; port.error(); }
+      save();
+    });
+    port.input.addEventListener('change', () => {
+      const p = EFB.parsePort(port.input.value);
+      if (!p) return port.error('Use a number from 1 to 65535.');
+      port.error(); l.port = p; port.input.value = p; save();
+    });
+    const fields = h('div', { class: 'fields' }, ip.el, port.el);
+    const sync = () => { ip.el.hidden = l.mode !== 'lan'; };
+    sync(); show();
+    return card(a.name,
+      row('Where it runs', null, EFB.seg([['localhost', 'This device (localhost)'], ['lan', 'Another PC (IP address)']], l.mode, (v) => { l.mode = v; sync(); save(); }, 'Where ' + a.name + ' runs'), true),
+      fields, status,
+      h('div', { class: 'btns' },
+        h('button', { class: 'btn primary', onclick: async (e) => {
+          const b = e.currentTarget, u = EFB.linkUrl(id);
+          if (!u) return show();
+          if (EFB.blockedByHttps(u)) return show('Blocked: this page was opened over https. Open index.html from your device instead.');
+          b.disabled = true; show(`Testing ${u}`);
+          const ok = await EFB.probe(u); b.disabled = false;
+          if (u !== EFB.linkUrl(id)) return;
+          show(ok ? `Connected to ${u}` : `Nothing answered at ${u}`); status.dataset.ok = ok;
+          if (EFB.up[id] !== ok) { EFB.up[id] = ok; EFB.emit('up', id); }
+        } }, 'Test connection'),
+        h('button', { class: 'btn', onclick: () => EFB.go(id) }, 'Open ' + a.name)));
+  }
+  const connections = () => [connection('fenix'), connection('gsx')];
+
+  /* ---------- Appearance ---------- */
+  function appearance() {
+    const t = S().theme, set = (k) => (v) => { t[k] = v; EFB.save('theme'); };
+    const papers = [['enroute', 'Enroute chart'], ['approach', 'Approach'], ['dusk', 'Dusk'], ['plain', 'Plain'], ['color', 'Colour'], ['image', 'Your photo']];
+    const choose = () => pick('image/*', async (f) => {
+      try {
+        const ok = await EFB.setPhoto(await EFB.shrinkImage(f, 2560));
+        t.wallpaper = 'image'; EFB.save('theme'); draw();
+        if (!ok) EFB.toast('Photo set, but this browser could not store it for next time.');
+      } catch (e) { EFB.toast('That file could not be read as an image. Try a JPEG or PNG.'); }
+    });
+    return [
+      card('Theme',
+        row('Colours', 'Red protects your night vision in a dark room.', EFB.seg([['deck', 'Flight deck'], ['day', 'Day'], ['night', 'Night'], ['red', 'Red'], ['auto', 'Match device']], t.mode, set('mode'), 'Theme'), true),
+        row('Accent', null, h('div', { class: 'swatches' }, ['cyan', 'blue', 'green', 'amber', 'magenta'].map((c) => h('button', { class: 'swatch', style: { '--c': `var(--${c})` }, 'aria-label': c, 'aria-pressed': String(t.accent === c), onclick: () => { set('accent')(c); draw(); } }))))),
+      card('Background',
+        h('div', { class: 'papers' }, papers.map(([v, n]) => h('button', { class: 'paper p-' + v, style: { '--c': t.color }, 'aria-pressed': String(t.wallpaper === v), onclick: () => { if (v === 'image' && !EFB.getPhoto()) return choose(); set('wallpaper')(v); draw(); } }, h('i'), n))),
+        t.wallpaper === 'color' && row('Background colour', null, h('input', { type: 'color', value: t.color, 'aria-label': 'Background colour', oninput: (e) => set('color')(e.target.value) })),
+        EFB.getPhoto() && row('Photo', 'Stored only on this device.', h('div', { class: 'btns' }, h('button', { class: 'btn small', onclick: choose }, 'Change'), h('button', { class: 'btn small', onclick: async () => { await EFB.setPhoto(null); if (t.wallpaper === 'image') t.wallpaper = 'enroute'; EFB.save('theme'); draw(); } }, 'Remove'))),
+        row('Dim', null, slider(t.dim, 0, 80, 5, '%', set('dim'), 'Dim background')),
+        row('Blur', null, slider(t.blur, 0, 30, 1, 'px', set('blur'), 'Blur background'))),
+      card('Clock and name',
+        row('Name', 'Shown in the top bar.', text({ value: S().title, maxlength: 30, 'aria-label': 'EFB name', onchange: (e) => { S().title = e.target.value.trim() || 'JamieEFB'; e.target.value = S().title; EFB.save('title'); } })),
+        row('24-hour local time', 'UTC is always 24-hour.', toggle(S().clock.h24, (v) => { S().clock.h24 = v; EFB.save('clock'); }, '24-hour local time')),
+        row('Show seconds', null, toggle(S().clock.seconds, (v) => { S().clock.seconds = v; EFB.save('clock'); }, 'Show seconds'))),
+    ];
+  }
+
+  /* ---------- Sizes ---------- */
+  function sizes() {
+    const z = S().size, set = (k) => (v) => { z[k] = v; EFB.save('size'); };
+    return [card('Sizes',
+      // Applied on release: resizing the page under a finger would move the slider away from it.
+      row('Interface', 'Text, buttons and bars.', slider(z.ui, 75, 160, 5, '%', set('ui'), 'Interface size', false)),
+      row('Home icons', null, slider(z.icon, 56, 150, 2, 'px', set('icon'), 'Home icon size')),
+      row('App names on the home screen', null, toggle(z.labels, set('labels'), 'App names on the home screen')),
+      row('Dock position', 'Automatic uses the left on wide screens and the bottom on tall ones.', EFB.seg([['auto', 'Automatic'], ['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']], z.dock, set('dock'), 'Dock position'), true),
+      h('p', { class: 'hint' }, 'Embedded apps have their own size. Use the minus and plus buttons in the top bar while the app is open.')),
+    card('Screen', row('Keep the screen on', navigator.wakeLock ? 'Uses more battery on a tablet.' : 'This browser does not support this.', toggle(S().awake, (v) => { S().awake = v; EFB.save('awake'); }, 'Keep the screen on')))];
+  }
+
+  /* ---------- Apps ---------- */
+  const COLORS = ['#2c6e9b', '#3b7d57', '#b3661e', '#8a7a2c', '#a0433c', '#7a4f8f', '#2f7f86', '#566472'];
+  function apps() {
+    if (editing) return editor();
+    const list = S().apps;
+    const move = (i, d) => { const [a] = list.splice(i, 1); list.splice(i + d, 0, a); EFB.save('apps'); draw(); const b = body.querySelectorAll('.app-row')[i + d]; const btn = b && b.querySelector(d < 0 ? '[data-m=up]:not(:disabled)' : '[data-m=down]:not(:disabled)'); if (btn) btn.focus(); };
+    return [
+      h('button', { class: 'btn primary add', onclick: () => { editing = { id: null, name: '', desc: '', url: '', icon: { type: 'glyph', value: 'globe' }, color: COLORS[0], open: 'embed', zoom: 100, dock: true, hidden: false }; draw(true); } }, EFB.icon('plus'), 'Add app'),
+      card('Your apps', list.map((a, i) => h('div', { class: 'app-row' + (a.hidden ? ' off' : '') }, EFB.tile(a),
+        h('div', { class: 'row-text' }, h('span', {}, a.name), h('small', {}, a.url || a.desc)),
+        h('div', { class: 'app-actions' },
+          EFB.iconBtn('up', `Move ${a.name} up`, () => move(i, -1), { 'data-m': 'up', disabled: i === 0 || null }),
+          EFB.iconBtn('down', `Move ${a.name} down`, () => move(i, 1), { 'data-m': 'down', disabled: i === list.length - 1 || null }),
+          a.id !== 'notes' && EFB.iconBtn('pin', `Show ${a.name} in the dock`, () => { a.dock = !a.dock; EFB.save('apps'); draw(); }, { 'aria-pressed': String(a.dock) }),
+          a.id !== 'settings' && EFB.iconBtn(a.hidden ? 'eyeoff' : 'eye', a.hidden ? `Show ${a.name}` : `Hide ${a.name}`, () => { a.hidden = !a.hidden; EFB.save('apps'); draw(); }),
+          EFB.iconBtn('pen', `Edit ${a.name}`, () => { editing = JSON.parse(JSON.stringify(a)); draw(true); }))))),
+    ];
+  }
+  function editor() {
+    const e = editing, builtin = EFB.BUILTINS.includes(e.id);
+    const back = () => { editing = null; draw(true); };
+    const preview = h('div', { class: 'preview' });
+    const paint = () => preview.replaceChildren(EFB.tile(e), h('b', {}, name.input.value || 'App name'), h('small', {}, desc.input.value));
+    const name = field('Name', text({ value: e.name, maxlength: 40, autocapitalize: 'words', oninput: () => { name.error(); paint(); } }));
+    const desc = field('Description', text({ value: e.desc, maxlength: 120, autocapitalize: 'sentences', oninput: () => paint() }));
+    const url = field('Website', text({ value: e.url, placeholder: 'https://example.com', inputmode: 'url', 'data-mode': 'url', oninput: () => url.error() }), 'A website, or a local address such as 192.168.1.20:8080.');
+    const iconBox = h('div', { class: 'icon-box' });
+    const letters = text({ value: e.icon.type === 'text' ? e.icon.value : '', maxlength: 8, placeholder: 'MET', 'aria-label': 'Letters or emoji', oninput: (x) => { const v = x.target.value.trim(); if (v) { e.icon = { type: 'text', value: v }; paint(); } } });
+    const drawIcon = (kind) => {
+      if (kind === 'glyph') iconBox.replaceChildren(h('div', { class: 'glyphs' }, EFB.GLYPHS.map((g) => EFB.iconBtn(g, g + ' icon', () => { e.icon = { type: 'glyph', value: g }; drawIcon('glyph'); paint(); }, { 'aria-pressed': String(e.icon.type === 'glyph' && e.icon.value === g) }))));
+      if (kind === 'text') { iconBox.replaceChildren(letters, h('small', {}, 'Up to four letters or one emoji look best.')); }
+      if (kind === 'image') iconBox.replaceChildren(h('button', { class: 'btn', onclick: () => pick('image/*', async (f) => { try { e.icon = { type: 'image', value: await EFB.shrinkImage(f, 192, true) }; paint(); } catch (x) { EFB.toast('That file could not be read as an image. Try a PNG or JPEG.'); } }) }, e.icon.type === 'image' ? 'Change picture' : 'Choose picture'));
+    };
+    const save = (ev) => {
+      ev.preventDefault();
+      const n = name.input.value.trim(), u = builtin ? '' : EFB.parseUrl(url.input.value);
+      name.error(n ? '' : 'Give the app a name.');
+      if (!builtin) url.error(u ? '' : 'Enter a web address, such as https://example.com.');
+      if (!n) return name.input.focus();
+      if (!builtin && !u) return url.input.focus();
+      Object.assign(e, { name: n, desc: desc.input.value.trim(), url: u });
+      const added = !e.id;
+      if (e.id) S().apps[S().apps.findIndex((a) => a.id === e.id)] = e;
+      else { e.id = 'app-' + Date.now().toString(36); const at = S().apps.findIndex((a) => a.id === 'settings'); S().apps.splice(at === -1 ? S().apps.length : at, 0, e); }
+      EFB.save('apps'); EFB.toast(added ? `${e.name} is on your home screen` : `${e.name} saved`); back();
+    };
+    const remove = () => {
+      const i = S().apps.findIndex((a) => a.id === e.id), gone = S().apps[i], sc = S().shortcuts['app:' + e.id];
+      S().apps.splice(i, 1); delete S().shortcuts['app:' + e.id]; EFB.save('apps'); back();
+      EFB.toast(`${gone.name} deleted`, 'Undo', () => { S().apps.splice(i, 0, gone); if (sc) S().shortcuts['app:' + gone.id] = sc; EFB.save('apps'); draw(); });
+    };
+    drawIcon(e.icon.type); paint();
+    return [h('form', { class: 'card editor', onsubmit: save, novalidate: true },
+      h('div', { class: 'head' }, h('h2', {}, e.id ? 'Edit app' : 'Add app'), preview),
+      name.el, desc.el, !builtin && url.el,
+      h('div', { class: 'field' }, h('label', {}, 'Icon'), EFB.seg([['glyph', 'Symbol'], ['text', 'Letters or emoji'], ['image', 'Picture']], e.icon.type, drawIcon, 'Icon type'), iconBox),
+      h('div', { class: 'field' }, h('label', {}, 'Icon colour'), h('div', { class: 'swatches' }, COLORS.map((c, i) => h('button', { class: 'swatch', style: { '--c': c }, 'aria-label': 'Colour ' + (i + 1), 'aria-pressed': String(e.color === c), onclick: (x) => { e.color = c; for (const b of x.currentTarget.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === x.currentTarget)); paint(); } })), h('input', { type: 'color', value: e.color, 'aria-label': 'Custom colour', oninput: (x) => { e.color = x.target.value; for (const b of x.target.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false'); paint(); } }))),
+      !builtin && row('Open', 'Some sites refuse to load inside another page. If yours stays blank, use a new tab.', EFB.seg([['embed', 'Inside the EFB'], ['window', 'In a new tab']], e.open, (v) => (e.open = v), 'Open'), true),
+      e.id !== 'notes' && row('Show in the dock', null, toggle(e.dock, (v) => (e.dock = v), 'Show in the dock')),
+      h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'submit' }, e.id ? 'Save' : 'Add app'), h('button', { class: 'btn', onclick: back }, 'Cancel'),
+        e.id && !builtin && h('span', { class: 'grow' }), e.id && !builtin && h('button', { class: 'btn danger', onclick: remove }, 'Delete app')))];
+  }
+
+  /* ---------- Shortcuts ---------- */
+  function shortcuts() {
+    const sc = S().shortcuts;
+    const names = { home: 'Home', notes: 'Quick notes', settings: 'Settings', keyboard: 'On-screen keyboard', fullscreen: 'Full screen', reload: 'Reload app' };
+    const label = (k) => names[k] || (EFB.app(k.slice(4)) || {}).name;
+    const line = (k) => {
+      const b = h('button', { class: 'btn small combo', 'aria-label': `Shortcut for ${label(k)}: ${EFB.comboText(sc[k])}`, onclick: () => record(b, k) }, EFB.comboText(sc[k]));
+      return row(label(k), null, h('div', { class: 'btns' }, b, EFB.iconBtn('close', `Clear shortcut for ${label(k)}`, () => { delete sc[k]; EFB.save(); draw(); }, { disabled: !sc[k] || null })));
+    };
+    function record(b, k) {
+      if (EFB.recording) EFB.recording();
+      b.textContent = 'Press keys'; b.classList.add('on');
+      const stop = () => { removeEventListener('keydown', on, true); removeEventListener('pointerdown', stop, true); EFB.recording = null; draw(); };
+      const on = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === 'Escape') return stop();
+        const c = EFB.comboOf(e);
+        if (!c) return;
+        const used = Object.keys(sc).find((x) => sc[x] === c && x !== k);
+        if (used) delete sc[used];
+        sc[k] = c; EFB.save(); stop();
+        if (used) EFB.toast(`${EFB.comboText(c)} moved here from ${label(used)}`);
+      };
+      EFB.recording = stop;
+      addEventListener('keydown', on, true); setTimeout(() => EFB.recording === stop && addEventListener('pointerdown', stop, true));
+    }
+    return [
+      card('General', Object.keys(names).map(line)),
+      card('Apps', S().apps.filter((a) => a.id !== 'notes' && a.id !== 'settings').map((a) => line('app:' + a.id))),
+      h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => { const own = Object.fromEntries(Object.entries(sc).filter(([k]) => k.startsWith('app:app-'))); const d = EFB.defaults().shortcuts, taken = Object.values(d); for (const k of Object.keys(own)) if (taken.includes(own[k])) delete own[k]; S().shortcuts = { ...d, ...own }; EFB.save(); draw(); } }, 'Restore default shortcuts')),
+      h('p', { class: 'hint' }, 'While you are typing or clicking inside an embedded app, the browser sends keys to that app. Click the top bar or dock first to use a shortcut. Some combinations, such as Ctrl + T, belong to the browser and can’t be used.'),
+    ];
+  }
+
+  /* ---------- Notes, flight, keyboard ---------- */
+  function notes() {
+    const n = S().notes, set = (k) => (v) => { n[k] = v; EFB.save('notes'); };
+    return [card('Quick notes',
+      row('Panel position', 'On small screens, notes cover the app instead.', EFB.seg([['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], n.side, set('side'), 'Panel position'), true),
+      row('Panel size', 'You can also drag its edge.', slider(n.size, 20, 80, 1, '%', set('size'), 'Panel size')),
+      row('New pages use', null, EFB.seg(Object.entries(EFB.NOTE_TEMPLATES), n.template, set('template'), 'New pages use'), true),
+      row('Paper', null, EFB.seg([['dark', 'Dark'], ['light', 'Light']], n.paper, set('paper'), 'Paper')),
+      row('Draw with', 'Automatic ignores your palm once a stylus has touched the page.', EFB.seg([['auto', 'Automatic'], ['pen', 'Stylus only'], ['any', 'Anything']], n.input, set('input'), 'Draw with'), true),
+      h('button', { class: 'btn', onclick: () => EFB.notes.toggle(true) }, 'Open quick notes'))];
+  }
+  function flight() {
+    const link = field('Airport page address', text({ value: S().chartfox.link, inputmode: 'url', 'data-mode': 'url', onchange: (e) => {
+      const v = e.target.value.trim();
+      if (!v.includes('{ICAO}') || !EFB.parseUrl(v.replace('{ICAO}', 'EGLL'))) return link.error('Enter a web address that contains {ICAO}.');
+      link.error(); S().chartfox.link = v; EFB.save();
+    } }), '{ICAO} is replaced with the airport code. Change this only if ChartFox moves its pages.');
+    return [
+      card('SimBrief', row('Username or pilot ID', 'Used to import your latest flight plan. It is sent only to simbrief.com, when you press Import.', text({ value: S().simbrief.user, maxlength: 60, 'aria-label': 'SimBrief username or pilot ID', onchange: (e) => { S().simbrief.user = e.target.value.trim(); EFB.save(); } })),
+        h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => EFB.importSimBrief() }, 'Import latest flight'))),
+      card('ChartFox', row('Open charts', 'A new tab keeps your ChartFox login working.', EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], S().chartfox.open, (v) => { S().chartfox.open = v; EFB.save(); }, 'Open charts'), true), link.el),
+    ];
+  }
+  function keyboard() {
+    const o = S().osk, set = (k, again) => (v) => { o[k] = v; EFB.save('osk'); if (again) draw(); };
+    return [card('On-screen keyboard',
+      row('Use the on-screen keyboard', 'Appears when you tap a text box, and replaces your device’s own keyboard there.', toggle(o.enabled, set('enabled', true), 'Use the on-screen keyboard')),
+      o.enabled && row('Show it', null, EFB.seg([['touch', 'When using touch'], ['always', 'Always']], o.when, set('when'), 'Show it'), true),
+      o.enabled && row('Key size', null, slider(o.size, 70, 140, 5, '%', set('size'), 'Key size')),
+      o.enabled && row('Try it', null, text({ placeholder: 'Tap here to type', 'aria-label': 'Try the keyboard' })),
+      h('p', { class: 'hint' }, 'It types into this EFB’s own text boxes. Browsers don’t let one page type into another, so Fenix, GSX and other embedded apps use your device’s keyboard.'))];
+  }
+
+  /* ---------- Backup ---------- */
+  function data() {
+    return [card('Backup',
+      h('p', {}, 'Everything is stored in this browser on this device. Save a backup to move your setup to a tablet, or before clearing browser data.'),
+      h('div', { class: 'btns' },
+        h('button', { class: 'btn primary', onclick: () => EFB.download(new Blob([JSON.stringify({ jamieefb: 1, settings: S(), notes: EFB.notesData(), photo: EFB.getPhoto() })], { type: 'application/json' }), `jamieefb-backup-${new Date().toISOString().slice(0, 10)}.json`) }, 'Save backup'),
+        h('button', { class: 'btn', onclick: () => pick('.json,application/json', restore) }, 'Restore backup'))),
+    card('Reset', h('p', {}, 'Settings go back to how they started, including your added apps. Notes are kept.'),
+      confirmTwice('Reset settings', 'Press again to reset', async () => { S().theme.wallpaper = 'enroute'; await EFB.setPhoto(null); EFB.state = EFB.defaults(); EFB.save(); location.hash = ''; location.reload(); }))];
+  }
+  async function restore(file) {
+    let d;
+    try { d = JSON.parse(await EFB.readFile(file, 'readAsText')); } catch (e) { d = null; }
+    if (!d || d.jamieefb !== 1 || !d.settings) return EFB.toast('That file isn’t a JamieEFB backup. Nothing was changed.');
+    const go = async () => {
+      if (d.notes) await EFB.notes.replace(d.notes);
+      const ok = typeof d.photo === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(d.photo);
+      await EFB.setPhoto(ok ? d.photo : null);
+      EFB.state = EFB.sanitize(d.settings); EFB.save(); location.reload();
+    };
+    body.replaceChildren(card('Restore this backup?', h('p', {}, 'This replaces your current settings and notes on this device.'),
+      h('div', { class: 'btns' }, h('button', { class: 'btn primary', onclick: go }, 'Replace and restore'), h('button', { class: 'btn', onclick: () => draw() }, 'Cancel'))));
+  }
+
+  /* ---------- Layout ---------- */
+  const SECTIONS = [['connections', 'Connections', 'link', connections], ['appearance', 'Appearance', 'palette', appearance], ['sizes', 'Sizes', 'size', sizes], ['apps', 'Apps', 'grid', apps],
+    ['shortcuts', 'Shortcuts', 'command', shortcuts], ['notes', 'Quick notes', 'pen', notes], ['flight', 'Flight and charts', 'map', flight], ['keyboard', 'Keyboard', 'keyboard', keyboard], ['data', 'Backup and reset', 'save', data]];
+  function draw(top) {
+    if (!root) return;
+    nav.replaceChildren(...SECTIONS.map(([id, n, i]) => h('button', { 'aria-current': id === section ? 'page' : null, onclick: () => { section = id; editing = null; draw(true); } }, EFB.icon(i), n)));
+    const act = body.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+    body.replaceChildren(...SECTIONS.find((s) => s[0] === section)[3]().filter(Boolean));
+    if (top) { body.scrollTop = 0; const c = nav.querySelector('[aria-current]'); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    else if (act) { const el = [...body.querySelectorAll('[aria-label]')].find((x) => x.getAttribute('aria-label') === act); if (el) el.focus({ preventScroll: true }); }
+  }
+  function show() {
+    const t = EFB.settingsTarget; EFB.settingsTarget = null;
+    if (t) { section = t.section; editing = t.arg && EFB.app(t.arg) ? JSON.parse(JSON.stringify(EFB.app(t.arg))) : null; draw(true); }
+    else if (!editing) draw(); // keep a half-finished form as it was
+  }
+  EFB.page('settings', {
+    render(el) { root = el; nav = h('nav', { class: 'set-nav', 'aria-label': 'Settings sections' }); body = h('div', { class: 'set-body' }); el.append(h('div', { class: 'settings' }, nav, body)); show(); },
+    show,
+  });
+})();
+</script>
+<script>
+/* main.js: start-up. */
+(function () {
+  'use strict';
+  EFB.appearance.init();
+  EFB.osk.init();
+  EFB.notes.init();
+  EFB.shell.init();
+  if (!EFB.storageOk()) EFB.toast('This browser is blocking storage, so changes will be lost when you close the page.');
+})();
+</script>
+</body>
+</html>
