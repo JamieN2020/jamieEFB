@@ -53,9 +53,30 @@ The router can change the PC's address. Reserving it in the router settings stop
 - **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots. The airline's logo replaces the JamieEFB logo when your callsign or flight number matches one of 46 airlines.
 - **Quick notes:** a full-screen drawing pad, which can also sit beside an app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
 - **ChartFox:** an Airports tab for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Each airport opens in its own tab. In the desktop version the tab shows ChartFox itself; in a browser it controls a ChartFox window placed over the EFB. It can fill in the flight from SimBrief.
+- **Documents:** a PDF viewer with two A320 checklists and the JamieEFB QRH (how to use the app, and what to do when something fails). Add your own PDFs as described below.
 - **Flappy Bird:** tap, click or press Space.
 - **Settings:** connections, themes, background (including your own image), sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
 - **Your own apps:** **Settings > Apps > Add app**. Give it a name, description, icon and website.
+
+## Your own documents
+
+Put PDFs in the `documents` folder. How they reach the app depends on how you open it:
+
+| How you open it | What to do |
+|---|---|
+| Desktop version | Nothing. The folder is read each time you open Documents. |
+| `index.html` in Chrome or Edge | Press **Connect folder** once and choose the `documents` folder. The browser may ask again when you reopen the EFB. |
+| Firefox, Safari or a tablet | These can't read folders. Press **Add PDFs** and choose the files. They are stored on that device. |
+
+To build your own PDFs into the app so they show everywhere, including in the single file for tablets, run these two commands (needs Node.js):
+
+```bash
+node tools/build-documents.js
+```
+
+```bash
+node tools/build-standalone.js
+```
 
 ## Default shortcuts
 
@@ -67,7 +88,7 @@ The router can change the PC's address. Reserving it in the router settings stop
 | Alt + K | On-screen keyboard |
 | Alt + F | Full screen |
 | Alt + R | Reload the open app |
-| Alt + 1, 2, 3 | Fenix, GSX, ChartFox |
+| Alt + 1, 2, 3, 4 | Fenix, GSX, ChartFox, Documents |
 | P, E, Ctrl + Z, Ctrl + Y, Page Up, Page Down | In notes: pen, eraser, undo, redo, change page |
 
 Change them in **Settings > Shortcuts**.
@@ -81,7 +102,7 @@ Change them in **Settings > Shortcuts**.
 
 ## Your data
 
-Settings and notes stay in the browser on that device. Clearing browser data removes them, so use **Settings > Backup and reset** to save a copy or move your setup to another device. Your SimBrief username is sent only to simbrief.com, when you press Import.
+Settings, notes and added PDFs stay in the browser on that device. Clearing browser data removes them, so use **Settings > Backup and reset** to save a copy or move your setup to another device. PDFs you added are not in the backup. Your SimBrief username is sent only to simbrief.com, when you press Import.
 
 ## Changing the code
 
@@ -91,6 +112,12 @@ After editing `index.html`, `css` or `js`, rebuild the single-file version:
 node tools/build-standalone.js
 ```
 
+The QRH is made from `docs/qrh/qrh.html`. After editing it, run this and then the two commands under **Your own documents** (needs Playwright):
+
+```bash
+node tools/build-qrh.js
+```
+
 Run the browser checks (needs Playwright, and ports 8083 and 8744 free):
 
 ```bash
@@ -98,6 +125,8 @@ node tests/e2e.js
 ```
 
 ## Credits
+
+The A320/A321 checklist is by [Fly UK](https://www.flyuk.aero) and remains theirs. PDFs are drawn by Mozilla's [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0, licence in `js/vendor`). The QRH uses the B612 and Barlow Condensed fonts (SIL Open Font License, in `docs/qrh/fonts`).
 
 Airline logo files come from [Flyt Wingsuit](https://github.com/leonardomoreira/flyt-wingsuit). The logos are trademarks of their airlines and are used only to show which airline a flight belongs to. No licence to the trademarks is given, so get permission before using them in anything you publish or sell.
 

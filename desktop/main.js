@@ -1,6 +1,7 @@
 // The optional desktop version: opens the same index.html in its own window.
 // ChartFox tabs are <webview> elements, which are separate browser pages rather than frames.
-const { app, BrowserWindow, Menu, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
+const fs = require('fs/promises');
 const path = require('path');
 
 const isWeb = (url) => /^https?:\/\//i.test(url);
@@ -10,13 +11,27 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let win = null;
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
+// The documents folder sits beside index.html. Only PDFs directly inside it can be read.
+const DOCS = path.join(__dirname, '..', 'documents');
+const listDocs = async () => (await fs.readdir(DOCS, { withFileTypes: true })).filter((f) => f.isFile() && /\.pdf$/i.test(f.name)).map((f) => f.name);
+const handle = (name, fn) => ipcMain.handle(name, (event, arg) => {
+  if (!win || event.senderFrame !== win.webContents.mainFrame) throw new Error('not allowed');
+  return fn(arg);
+});
+handle('documents:list', async () => { await fs.mkdir(DOCS, { recursive: true }); return listDocs(); });
+handle('documents:read', async (name) => {
+  if (!(await listDocs()).includes(name)) throw new Error('no such document');
+  return new Uint8Array(await fs.readFile(path.join(DOCS, name)));
+});
+handle('documents:open', () => shell.openPath(DOCS));
+
 app.whenReady().then(() => {
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null); // frees Alt for the EFB's own shortcuts
   // ChartFox has no need for the camera, microphone, location and so on.
   session.fromPartition('persist:chartfox').setPermissionRequestHandler((_, what, done) => done(['fullscreen', 'clipboard-sanitized-write'].includes(what)));
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 360, minHeight: 480, backgroundColor: '#202b35', title: 'JamieEFB',
-    webPreferences: { webviewTag: true, contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), webviewTag: true, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.loadFile(path.join(__dirname, '..', 'index.html'));
   win.on('closed', () => { win = null; });

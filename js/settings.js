@@ -249,7 +249,7 @@
   /* ---------- Backup ---------- */
   function data() {
     return [card('Backup',
-      h('p', {}, 'Everything is stored in this browser on this device. Save a backup to move your setup to a tablet, or before clearing browser data.'),
+      h('p', {}, 'Everything is stored in this browser on this device. Save a backup to move your setup to a tablet, or before clearing browser data. PDFs you added in Documents are not in the backup.'),
       h('div', { class: 'btns' },
         h('button', { class: 'btn primary', onclick: () => EFB.download(new Blob([JSON.stringify({ jamieefb: 1, settings: S(), notes: EFB.notesData(), photo: EFB.getPhoto() })], { type: 'application/json' }), `jamieefb-backup-${new Date().toISOString().slice(0, 10)}.json`) }, 'Save backup'),
         h('button', { class: 'btn', onclick: () => pick('.json,application/json', restore) }, 'Restore backup'))),

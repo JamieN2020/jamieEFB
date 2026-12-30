@@ -189,6 +189,17 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 
 .narrow #status { --bar-now: min(var(--bar-h), 4.25rem); } .short #status, .narrow:has(.bar-tools) #status { --bar-now: 3.25rem; } .narrow .brand-name { display: none; } .narrow .brand.airline { padding-inline: .5rem; margin-left: .125rem; } .narrow .brand.airline img { max-width: 5.5rem; } .narrow #status { gap: .25rem; } .narrow .bar-right { gap: 0; }
 
+/* Documents */
+.view-documents { background: var(--bg); overflow: hidden; } .doc-list, .doc-reader { height: 100%; } .doc-list { overflow: auto; } .doc-reader { display: flex; flex-direction: column; }
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .75rem; } .doc-row { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.doc-open { display: flex; align-items: center; gap: .875rem; flex: 1; min-width: 0; min-height: 4.5rem; padding: .75rem .875rem; text-align: left; } .doc-open .row-text { flex: 1; } .doc-open b { font-weight: 600; } .doc-ico { width: 2.75rem; height: 2.75rem; border-radius: .5rem; background: #a0433c; color: #fff; display: grid; place-items: center; flex: none; } [data-theme=red] .doc-ico { background: #4a130d; color: var(--text); }
+.doc-note, .doc-note > div:not(.btns) { display: flex; flex-direction: column; gap: .625rem; }
+.doc-title { flex: 1; min-width: 0; padding: 0 .75rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .doc-reader .cf-tools .btn, .doc-reader .count { flex: none; }
+.doc-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; padding: .75rem; touch-action: pan-x pan-y; } .doc-scroll:focus-visible { outline-offset: -3px; } .doc-page { position: relative; margin: 0 auto .75rem; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .4); } .doc-page canvas { display: block; width: 100%; height: 100%; }
+.doc-links button { position: absolute; border-radius: 3px; } .doc-links button:hover { background: rgb(20 120 220 / .15); }
+.doc-scroll.dark .doc-page { filter: invert(.92) hue-rotate(180deg); } [data-theme=red] .doc-page { filter: invert(1) grayscale(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(.7) !important; } .doc-msg { padding: 2rem; text-align: center; }
+.narrow .doc-title, .narrow .doc-reader .zoom { display: none; } .narrow .doc-reader .cf-tools { justify-content: space-between; gap: 0; padding-inline: .25rem; } .narrow .doc-reader .ibtn { min-width: 2.25rem; } .narrow .doc-reader .btn { font-size: 0; gap: 0; padding: 0 .5rem; }
+
 /* Flappy Bird */
 .view-flappy { overflow: hidden; } .game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; } .game:focus-visible { outline: none; }
 

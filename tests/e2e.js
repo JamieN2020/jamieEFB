@@ -8,7 +8,7 @@ const test = (n, f) => tests.push([n, f]);
 const only = process.argv[2];
 
 test('home, clock, and offline panel that recovers', async ({ page, shot }) => {
-  assert.equal(await page.locator('.app').count(), 6); assert.doesNotMatch(await page.innerText('body'), /false|undefined|null|NaN/);
+  assert.equal(await page.locator('.app').count(), 7); assert.doesNotMatch(await page.innerText('body'), /false|undefined|null|NaN/);
   assert.match(await page.locator('.big-clock').innerText(), /^\d\d:\d\d:\d\d/);
   await shot('home');
   await page.click('[data-app=fenix]');
@@ -50,8 +50,8 @@ test('add, edit, delete, undo a custom app; bad urls refused', async ({ page, sh
   await page.keyboard.press('Alt+h'); await page.click('.app:has-text("My <b>app</b>")');
   await page.frameLocator('iframe').locator('h1:has-text("MINE")').waitFor();
   await page.click('[aria-label="App settings"]'); await page.getByLabel('Name', { exact: true }).fill('Renamed'); await page.click('form >> text=Save');
-  await page.click('[aria-label="Edit Renamed"]'); await page.click('text=Delete app'); assert.equal(await page.locator('.app-row').count(), 6);
-  await page.click('.toast >> text=Undo'); assert.equal(await page.locator('.app-row').count(), 7); await shot('apps');
+  await page.click('[aria-label="Edit Renamed"]'); await page.click('text=Delete app'); assert.equal(await page.locator('.app-row').count(), 7);
+  await page.click('.toast >> text=Undo'); assert.equal(await page.locator('.app-row').count(), 8); await shot('apps');
   s.closeAllConnections(); s.close();
 });
 const ink = (page) => page.evaluate(() => { const n = EFB.notesData(); return n.pages[n.cur].strokes.length; });
@@ -122,8 +122,8 @@ test('flappy bird: playable, scores, saves best, pauses', async ({ page, shot })
   await page.reload(); assert(await page.evaluate(() => EFB.state.flappyBest) >= 5);
 });
 test('settings saved by the first version still load', async ({ page }) => {
-  await page.evaluate(() => { const s = EFB.state; s.apps = s.apps.filter((a) => a.id !== 'flappy'); for (const k of ['airlineLogo', 'flappyBest']) delete s[k]; delete s.notes.view; delete s.size.home; delete s.chartfox.view; s.links.gsx.port = 9000; EFB.save(); });
-  await page.reload(); assert.deepEqual(await page.evaluate(() => [EFB.state.apps.map((a) => a.id).slice(-2), EFB.state.links.gsx.port, EFB.state.notes.view, EFB.state.airlineLogo]), [['flappy', 'settings'], 9000, 'full', true]);
+  await page.evaluate(() => { const s = EFB.state; s.apps = s.apps.filter((a) => a.id !== 'flappy'); delete s.docsDark; delete s.shortcuts['app:documents']; for (const k of ['airlineLogo', 'flappyBest']) delete s[k]; delete s.notes.view; delete s.size.home; delete s.chartfox.view; s.links.gsx.port = 9000; EFB.save(); });
+  await page.reload(); assert.deepEqual(await page.evaluate(() => [EFB.state.apps.map((a) => a.id).slice(-2), EFB.state.links.gsx.port, EFB.state.notes.view, EFB.state.airlineLogo, EFB.state.shortcuts['app:documents']]), [['flappy', 'settings'], 9000, 'full', true, 'Alt+Digit4']);
 });
 test('keyboard: arrows on home, recorded shortcut', async ({ page }) => {
   await page.focus('[data-app=fenix]'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.dataset.app), 'gsx');
@@ -147,7 +147,7 @@ test('backup restores; junk and hostile files are handled', async ({ page }) => 
   await restore('nope'); await page.waitForSelector('text=isn’t a JamieEFB backup');
   await restore(JSON.stringify(j)); await Promise.all([page.waitForEvent('load'), page.click('text=Replace and restore')]);
   await page.waitForFunction(() => EFB.notesData().pages.length === 1);
-  assert.deepEqual(await page.evaluate(() => [EFB.state.title, EFB.state.apps.length, EFB.state.links.gsx.port]), ['Restored', 6, 8744]); assert.equal(await ink(page), 1);
+  assert.deepEqual(await page.evaluate(() => [EFB.state.title, EFB.state.apps.length, EFB.state.links.gsx.port]), ['Restored', 7, 8744]); assert.equal(await ink(page), 1);
 });
 test('themes, wallpaper photo, and layouts fit every screen', async ({ page, shot }) => {
   await page.evaluate(() => { EFB.state.flight = { callsign: 'BAW123', dep: 'EGLL', arr: 'LFPG', alt: 'LFPO', type: 'A320', level: 'FL250', route: 'BPK Q295 SOMVA' }; EFB.save('flight'); });
@@ -157,7 +157,7 @@ test('themes, wallpaper photo, and layouts fit every screen', async ({ page, sho
   await page.waitForSelector('#wallpaper img'); await page.reload(); await page.waitForSelector('#wallpaper img', { state: 'attached' });
   for (const [n, w, h] of [['phone', 375, 700], ['phone-land', 740, 360], ['tab-port', 820, 1180], ['tab-land', 1180, 820], ['desk', 1920, 1080]]) {
     await page.setViewportSize({ width: w, height: h });
-    for (const s of ['home', 'settings', 'chartfox']) for (const sec of s === 'settings' ? ['connections', 'appearance', 'sizes', 'apps', 'shortcuts', 'notes', 'flight', 'keyboard', 'data'] : [0]) {
+    for (const s of ['home', 'settings', 'chartfox', 'documents']) for (const sec of s === 'settings' ? ['connections', 'appearance', 'sizes', 'apps', 'shortcuts', 'notes', 'flight', 'keyboard', 'data'] : [0]) {
       await page.evaluate(([s, sec]) => (sec ? EFB.openSettings(sec) : EFB.go(s)), [s, sec]); await page.waitForTimeout(40);
       const over = await page.evaluate(() => [...document.querySelectorAll('.view.active, .view.active .set-body, #status')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.id));
       assert.deepEqual(over, [], `${n} ${s} ${sec} overflows`);
@@ -165,6 +165,47 @@ test('themes, wallpaper photo, and layouts fit every screen', async ({ page, sho
     }
     if (n.startsWith('phone') || n === 'tab-port') { await page.evaluate(() => EFB.notes.toggle(true)); await page.waitForTimeout(80); await shot(n + '-notes'); await page.evaluate(() => EFB.notes.toggle(false)); }
   }
+});
+// How much of the visible page is ink rather than blank paper.
+const drawn = (page) => page.waitForFunction(() => { const c = document.querySelector('.doc-page canvas'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 40) if (d[i] + d[i + 1] + d[i + 2] < 600) n++; return n > d.length / 40 / 200; });
+const QRH = path.join(__dirname, '..', 'documents', 'JamieEFB_QRH.pdf');
+test('documents: included PDFs open, pages, zoom, dark', async ({ page, shot }) => {
+  await page.keyboard.press('Alt+Digit4'); await page.waitForSelector('.doc-row >> nth=2'); await shot('docs');
+  assert.deepEqual(await page.locator('.doc-row b').allInnerTexts(), ['A320/A321 normal checklist', 'A320 SOP normal checklist', 'JamieEFB QRH']);
+  for (const [n, pages] of [['A320/A321 normal', 2], ['A320 SOP', 2], ['JamieEFB QRH', 7]]) {
+    await page.click(`.doc-open:has-text("${n}")`); await drawn(page); assert.equal(await page.locator('.doc-reader .count').innerText(), `1 / ${pages}`); await shot('doc-' + pages + n.length);
+    if (pages === 7) { await page.click('[title="Page 6"] >> nth=0'); await page.waitForFunction(() => document.querySelector('.doc-reader .count').textContent === '6 / 7'); await page.evaluate(() => { document.querySelector('.doc-scroll').scrollTop = 0; }); break; } await page.click('.doc-reader >> text=Documents');
+  }
+  await page.click('[aria-label="Next page"]'); await page.waitForFunction(() => document.querySelector('.doc-reader .count').textContent === '2 / 7');
+  const w = () => page.evaluate(() => document.querySelector('.doc-page').offsetWidth); const before = await w();
+  await page.click('[aria-label="Zoom in"]'); assert(await w() > before * 1.15); await page.click('[aria-label="Fit to width"]'); assert.equal(await w(), before);
+  await page.click('[aria-label="Dark pages"]'); await shot('doc-dark'); assert(await page.evaluate(() => EFB.state.docsDark));
+  await page.setViewportSize({ width: 375, height: 700 }); await page.waitForTimeout(400); await shot('doc-phone'); assert(await page.evaluate(() => document.querySelector('.doc-reader .cf-tools').scrollWidth <= 376));
+  await page.reload(); await page.waitForSelector('.doc-row >> nth=2'); // opening straight into Documents works too
+});
+test('documents: add, keep, remove, undo; bad files refused', async ({ page, shot }) => {
+  await page.keyboard.press('Alt+Digit4'); await page.waitForSelector('.doc-row >> nth=2');
+  const add = async (files) => { const c = page.waitForEvent('filechooser'); await page.click('text=Add PDFs'); await (await c).setFiles(files); };
+  await add([{ name: 'My_<b>chart</b>.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(QRH) }, { name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('hello') }, { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 rubbish') }]);
+  await page.waitForSelector('text=fake.pdf is not a PDF'); await page.waitForSelector('.doc-row >> nth=4');
+  await page.reload(); await page.waitForSelector('.doc-row >> nth=4'); await page.click('.doc-open:has-text("My <b>chart</b>")'); await drawn(page); await page.click('.doc-reader >> text=Documents');
+  await page.click('.doc-open:has-text("broken")'); await page.waitForSelector('text=could not be opened'); await page.click('.doc-reader >> text=Documents'); await shot('docs-added');
+  await page.click('[aria-label="Remove broken"]'); assert.equal(await page.locator('.doc-row').count(), 4); await page.click('.toast >> text=Undo'); await page.waitForSelector('.doc-row >> nth=4');
+});
+test('documents: connected folder lists new PDFs', async ({ page, shot }) => {
+  await page.keyboard.press('Alt+Digit4'); await page.waitForSelector('.doc-row >> nth=2');
+  assert(await page.evaluate(() => isSecureContext && 'showDirectoryPicker' in window), 'file:// pages can pick folders');
+  // A stand-in for the folder dialog, which a test cannot click.
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), file = (name) => ({ kind: 'file', name, getFile: async () => new File([bytes], name) });
+    window.files = [file('Route 10.pdf'), file('Route 2.PDF'), file('notes.txt'), file('JamieEFB_QRH.pdf'), { kind: 'directory', name: 'x.pdf' }]; window.allowed = 'granted';
+    window.showDirectoryPicker = async () => ({ queryPermission: async () => allowed, requestPermission: async () => (allowed = 'granted'), async *values() { yield* files; } });
+  }, fs.readFileSync(QRH).toString('base64'));
+  await page.click('text=Connect folder'); await page.waitForSelector('text=Route 10');
+  assert.deepEqual(await page.locator('.doc-row b').allInnerTexts(), ['A320/A321 normal checklist', 'A320 SOP normal checklist', 'JamieEFB QRH', 'Route 2', 'Route 10']); await shot('docs-folder');
+  await page.click('.doc-open:has-text("Route 2")'); await drawn(page); await page.click('.doc-reader >> text=Documents');
+  await page.evaluate(() => { files.push({ ...files[0], name: 'New.pdf' }); }); await page.click('text=Refresh'); await page.waitForSelector('.doc-open:has-text("New")');
+  await page.evaluate(() => { allowed = 'prompt'; }); await page.click('text=Refresh'); await page.click('text=Reconnect folder'); await page.waitForSelector('.doc-open:has-text("New")');
 });
 
 (async () => {

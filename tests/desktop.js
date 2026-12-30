@@ -27,6 +27,14 @@ const dir = path.join(__dirname, '..', 'desktop'), SHOT = process.env.SHOT;
     await page.waitForFunction(() => !/legal\/terms/.test(document.querySelector('.cf-addr').textContent));
     await page.click('[aria-label="Close EGLL tab"]'); assert.equal(await page.locator('webview').count(), 1);
     assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
-    assert.deepEqual(errs, []); console.log('ok   desktop: ChartFox loads inside tabs, back works, tabs close');
+    // A PDF dropped into the documents folder shows up; the page cannot reach files outside it.
+    const mine = path.join(__dirname, '..', 'documents', `zz test ${process.pid}.pdf`);
+    try {
+      fs.copyFileSync(path.join(__dirname, '..', 'documents', 'JamieEFB_QRH.pdf'), mine);
+      await page.keyboard.press('Alt+Digit4'); await page.click('.doc-open:has-text("zz test")'); await page.waitForSelector('.doc-page canvas');
+    } finally { fs.rmSync(mine, { force: true }); }
+    for (const n of ['../index.html', '../README.md', path.join(dir, 'main.js'), 'nope.pdf']) assert(await page.evaluate((x) => jamieDesktop.readDocument(x).then(() => false, () => true), n), n);
+    assert.equal(await page.evaluate(() => document.querySelector('webview').executeJavaScript('typeof jamieDesktop')), 'undefined');
+    assert.deepEqual(errs, []); console.log('ok   desktop: ChartFox loads inside tabs, back works, tabs close; documents folder works');
   } finally { await app.close(); fs.rmSync(profile, { recursive: true, force: true }); }
 })().catch((e) => { console.log('FAIL desktop\n' + e.stack); process.exit(1); });

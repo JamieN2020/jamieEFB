@@ -29,7 +29,7 @@
   EFB.emit = (name, arg) => (bus[name] || []).forEach((fn) => fn(arg));
 
   /* ---------- Defaults ---------- */
-  EFB.BUILTINS = ['fenix', 'gsx', 'chartfox', 'notes', 'flappy', 'settings'];
+  EFB.BUILTINS = ['fenix', 'gsx', 'chartfox', 'notes', 'documents', 'flappy', 'settings'];
   const app = (id, name, desc, glyph, color) => ({ id, name, desc, icon: { type: 'glyph', value: glyph }, color, url: '', open: 'embed', zoom: 100, dock: true, hidden: false });
   EFB.defaults = () => ({
     v: 1,
@@ -44,17 +44,19 @@
     awake: false,
     airlineLogo: true,
     flappyBest: 0,
+    docsDark: false,
     apps: [
       app('fenix', 'Fenix EFB', 'A320 tablet', 'plane', '#2c6e9b'),
       app('gsx', 'GSX Remote', 'Ground services', 'truck', '#b3661e'),
       app('chartfox', 'ChartFox', 'Airport charts', 'map', '#3b7d57'),
       app('notes', 'Quick notes', 'ATC scratchpad', 'pen', '#8a7a2c'),
+      app('documents', 'Documents', 'Checklists and PDFs', 'book', '#a0433c'),
       { ...app('flappy', 'Flappy Bird', 'For the cruise', 'bird', '#2f7f86'), dock: false },
       app('settings', 'Settings', 'Set up your EFB', 'gear', '#566472'),
     ],
     shortcuts: {
       home: 'Alt+KeyH', notes: 'Alt+KeyN', settings: 'Alt+KeyS', keyboard: 'Alt+KeyK', fullscreen: 'Alt+KeyF', reload: 'Alt+KeyR',
-      'app:fenix': 'Alt+Digit1', 'app:gsx': 'Alt+Digit2', 'app:chartfox': 'Alt+Digit3',
+      'app:fenix': 'Alt+Digit1', 'app:gsx': 'Alt+Digit2', 'app:chartfox': 'Alt+Digit3', 'app:documents': 'Alt+Digit4',
     },
     notes: { view: 'full', side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
     osk: { enabled: false, when: 'touch', size: 100 },
@@ -136,6 +138,7 @@
     s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto'), home: oneOf(z.home, ['normal', 'large', 'huge'], 'large'), bar: oneOf(z.bar, ['normal', 'large', 'huge'], 'large') };
     s.clock = { h24: g('clock').h24 !== false, seconds: g('clock').seconds !== false };
     s.awake = raw.awake === true;
+    s.docsDark = raw.docsDark === true;
     s.airlineLogo = raw.airlineLogo !== false;
     s.flappyBest = Math.floor(num(raw.flappyBest, 0, 1e6, 0));
 
@@ -166,6 +169,8 @@
         if (okKey && typeof v === 'string' && /^((Ctrl|Alt|Shift|Meta)\+)*[A-Za-z0-9]+$/.test(v)) s.shortcuts[k] = v;
       }
     }
+    // Saved before Documents existed: give it its shortcut if that is free.
+    if (raw.docsDark === undefined && !s.shortcuts['app:documents'] && !Object.values(s.shortcuts).includes('Alt+Digit4')) s.shortcuts['app:documents'] = 'Alt+Digit4';
     const n = g('notes');
     s.notes = {
       view: oneOf(n.view, ['full', 'side'], 'full'),
@@ -228,7 +233,7 @@
     });
   };
   EFB.big = {
-    async get(k) { try { return await tx('readonly', (s) => s.get(k)); } catch (e) { return mem[k]; } },
+    async get(k) { try { const v = await tx('readonly', (s) => s.get(k)); return v === undefined ? mem[k] : v; } catch (e) { return mem[k]; } },
     async set(k, v) { mem[k] = v; try { await tx('readwrite', (s) => s.put(v, k)); return true; } catch (e) { return false; } },
     async del(k) { delete mem[k]; try { await tx('readwrite', (s) => s.delete(k)); } catch (e) { /* memory copy is gone already */ } },
   };
