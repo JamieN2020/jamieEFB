@@ -14,7 +14,7 @@
   const MAX_UNDO = 60;
 
   let panel, canvas, ctx, bar, pageLabel;
-  let open = false, full = false, tool = 'pen', penSeen = false;
+  let open = false, tool = 'pen', penSeen = false;
   let pages = [], cur = 0, hist = new Map(), live = null, view = { s: 1, ox: 0, oy: 0 };
   let ready = false;
 
@@ -213,32 +213,43 @@
   function toolbar() {
     if (!bar || !page()) return;
     const n = EFB.state.notes, pal = palette(), p = past();
-    const tb = (icon, label, fn, on, off) => EFB.iconBtn(icon, label, fn, { 'aria-pressed': on === undefined ? null : String(on), disabled: off || null });
+    const tb = (icon, label, fn, on, off, word) => {
+      const b = EFB.iconBtn(icon, label, fn, { 'aria-pressed': on === undefined ? null : String(on), disabled: off || null });
+      if (word) { b.classList.add('worded'); b.append(h('span', {}, word)); } // the word shows when there is room
+      return b;
+    };
+    const small = isSmall(), narrow = document.documentElement.classList.contains('narrow');
+    const close = () => tb('close', 'Close notes', () => EFB.notes.toggle(false));
     const short = document.documentElement.classList.contains('short'); // no height to spare: forms share the bottom row
     const chips = () => h('div', { class: 'chips' }, Object.entries(TEMPLATES).map(([k, t]) => h('button', { class: 'chip', 'aria-label': t + ' form', 'aria-pressed': String(page().template === k), onclick: () => { if (page().strokes.length && page().template !== k) addPage(k); else { page().template = k; after(); } } }, t)));
     const focus = bar.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
     bar.replaceChildren(...[
       h('div', { class: 'nt-row' },
-        tb('pen', 'Pen (P)', () => { tool = 'pen'; toolbar(); }, tool === 'pen'), tb('eraser', 'Eraser (E)', () => { tool = 'eraser'; toolbar(); }, tool === 'eraser'),
+        tb('pen', 'Pen (P)', () => { tool = 'pen'; toolbar(); }, tool === 'pen', false, 'Pen'), tb('eraser', 'Eraser (E)', () => { tool = 'eraser'; toolbar(); }, tool === 'eraser', false, 'Eraser'),
+        tb('undo', 'Undo (Ctrl+Z)', () => step('undo', 'redo'), undefined, !p.undo.length, 'Undo'), tb('redo', 'Redo (Ctrl+Y)', () => step('redo', 'undo'), undefined, !p.redo.length, 'Redo'),
+        narrow && h('span', { class: 'grow' }), narrow && close(),
         h('span', { class: 'swatches' }, ['ink', 'cyan', 'green', 'amber', 'red'].map((c) => h('button', { class: 'swatch', style: { '--c': pal[c] }, 'aria-label': c === 'ink' ? 'Default ink' : c + ' ink', 'aria-pressed': String(n.color === c && tool === 'pen'), onclick: () => { tool = 'pen'; set('color', c); } }))),
         h('span', { class: 'swatches' }, [[2.5, 'Fine'], [4, 'Medium'], [8, 'Thick']].map(([w, t]) => h('button', { class: 'nib', style: { '--w': w + 1 + 'px' }, 'aria-label': t + ' line', 'aria-pressed': String(n.width === w), onclick: () => { tool = 'pen'; set('width', w); } }))),
         h('span', { class: 'grow' }),
-        tb('undo', 'Undo (Ctrl+Z)', () => step('undo', 'redo'), undefined, !p.undo.length), tb('redo', 'Redo (Ctrl+Y)', () => step('redo', 'undo'), undefined, !p.redo.length),
-        tb('expand', full ? 'Exit full size' : 'Full size', () => EFB.notes.full(!full), full), tb('close', 'Close notes', () => EFB.notes.toggle(false))),
+        small ? null : full() ? tb('side', 'Show beside the app', () => EFB.notes.setView('side')) : tb('expand', 'Fill the screen', () => EFB.notes.setView('full')), !narrow && close()),
       !short && h('div', { class: 'nt-row' }, chips())].filter(Boolean));
     if (focus) { const b = [...bar.querySelectorAll('button')].find((x) => x.getAttribute('aria-label') === focus); if (b) b.focus({ preventScroll: true }); }
     pageLabel.replaceChildren(
-      tb('left', 'Previous page', () => turn(cur - 1), undefined, cur === 0), h('span', { class: 'count' }, `${cur + 1} / ${pages.length}`), tb('right', 'Next page', () => turn(cur + 1), undefined, cur === pages.length - 1),
-      h('button', { class: 'btn small', 'aria-label': 'New page', onclick: () => addPage() }, 'New'), short ? chips() : h('span', { class: 'grow' }),
+      tb('left', 'Previous page', () => turn(cur - 1), undefined, cur === 0), h('span', { class: 'count' }, h('span', { class: 'count-word' }, 'Page '), `${cur + 1} / ${pages.length}`), tb('right', 'Next page', () => turn(cur + 1), undefined, cur === pages.length - 1),
+      h('button', { class: 'btn small', 'aria-label': 'New page', onclick: () => addPage() }, EFB.icon('plus'), 'New page'), short ? chips() : h('span', { class: 'grow' }),
       h('button', { class: 'btn small', disabled: !page().strokes.length || null, onclick: () => commit([]) }, 'Clear'),
       tb('download', 'Save page as image', exportPng), tb('trash', 'Delete page', removePage));
   }
+  const isSmall = () => { const c = document.documentElement.classList; return c.contains('narrow') || c.contains('short'); };
+  const full = () => EFB.state.notes.view === 'full';
+  const covering = () => full() || isSmall();
   function place() {
-    const n = EFB.state.notes, root = document.documentElement.classList, over = full || root.contains('narrow') || root.contains('short');
-    document.getElementById('work').dataset.notes = open ? (over ? 'over' : n.side) : 'off';
+    const n = EFB.state.notes, over = open && covering();
+    document.getElementById('work').dataset.notes = !open ? 'off' : full() ? 'full' : over ? 'over' : n.side;
+    for (const id of ['status', 'dock']) document.getElementById(id).inert = open && full();
     panel.style.setProperty('--np', n.size + '%');
     panel.hidden = !open;
-    document.getElementById('stage').inert = open && over;
+    document.getElementById('stage').inert = over;
     requestAnimationFrame(redraw);
   }
   function resizer() {
@@ -261,15 +272,15 @@
   }
 
   EFB.notes = {
-    isOpen: () => open, isFull: () => full,
+    isOpen: () => open, isCovering: () => open && covering(),
     toggle(v) {
       open = v === undefined ? !open : v;
-      if (!open) { cancel(); full = false; flush(); }
+      if (!open) { cancel(); flush(); }
       place(); if (open && ready) toolbar();
       EFB.emit('dock');
     },
     async replace(raw) { pages = EFB.cleanPages(raw.pages); if (!pages.length) pages = [newPage()]; cur = Math.min(pages.length - 1, Math.max(0, raw.cur | 0)); hist = new Map(); await flush(); },
-    full(v) { full = v; place(); toolbar(); },
+    setView(v) { EFB.state.notes.view = v; EFB.save(); place(); toolbar(); EFB.emit('dock'); },
     key(e, typing) {
       if (!open || typing || !ready) return false;
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;

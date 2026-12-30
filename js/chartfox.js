@@ -1,5 +1,6 @@
 /* chartfox.js: flight details, SimBrief import, and ChartFox airport pages.
-   ChartFox sends X-Frame-Options: SAMEORIGIN, so its pages must open in their own tab. */
+   ChartFox sends X-Frame-Options: SAMEORIGIN, so its pages cannot be put inside this one.
+   They open in one separate window placed over the EFB, or in a new tab. */
 (function () {
   'use strict';
   const { h } = EFB;
@@ -7,12 +8,19 @@
   const cf = () => EFB.state.chartfox;
   const urlFor = (icao) => cf().link.replace('{ICAO}', encodeURIComponent(icao));
 
+  // One named window, reused for every airport, sized to cover the app area of the EFB.
+  function floatWindow(url) {
+    const r = document.getElementById('stage').getBoundingClientRect(), edge = Math.max(0, (outerWidth - innerWidth) / 2);
+    const x = Math.round(screenX + edge + r.left), y = Math.round(screenY + Math.max(0, outerHeight - innerHeight - edge) + r.top);
+    const w = window.open(url, 'jamieefb-chartfox', `popup=yes,left=${x},top=${y},width=${Math.max(360, Math.round(r.width))},height=${Math.max(320, Math.round(r.height - 40))}`);
+    if (w) w.focus(); else EFB.toast('Your browser blocked the ChartFox window. Allow pop-ups for this page, or choose a new tab in Settings.');
+  }
   function openAirport(raw) {
     const icao = EFB.icao(raw);
     if (!EFB.isIcao(icao)) return EFB.toast('Enter a four-letter ICAO code, such as EGLL.');
     cf().recent = [icao, ...cf().recent.filter((x) => x !== icao)].slice(0, 8);
     EFB.save();
-    EFB.popout(urlFor(icao));
+    if (cf().view === 'window') floatWindow(urlFor(icao)); else EFB.popout(urlFor(icao));
     draw();
   }
 
@@ -33,6 +41,7 @@
         callsign: (s(o.atc && o.atc.callsign) || s(g.icao_airline) + s(g.flight_number)).slice(0, 12),
         dep: EFB.icao(s(o.origin && o.origin.icao_code)), arr: EFB.icao(s(o.destination && o.destination.icao_code)), alt: EFB.icao(s(alt && alt.icao_code)),
         type: s(o.aircraft && (o.aircraft.icaocode || o.aircraft.icao_code)).slice(0, 8), level: ft ? 'FL' + String(Math.round(ft / 100)).padStart(3, '0') : '', route: s(g.route).slice(0, 2000),
+        airline: /^[A-Z]{3}$/.test(s(g.icao_airline)) ? s(g.icao_airline) : '',
       };
       if (!f.dep || !f.arr) throw new Error('unexpected reply');
       EFB.state.flight = f; EFB.save('flight');
@@ -54,7 +63,7 @@
     const f = EFB.state.flight;
     const field = (k, label, max, icao) => h('label', { class: 'mini' }, h('span', {}, label), h('input', {
       type: 'text', value: f[k], maxlength: max, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done',
-      onchange: (e) => { f[k] = icao ? EFB.icao(e.target.value) : e.target.value.trim().toUpperCase(); e.target.value = f[k]; EFB.save('flight'); },
+      onchange: (e) => { f[k] = icao ? EFB.icao(e.target.value) : e.target.value.trim().toUpperCase(); e.target.value = f[k]; if (k === 'callsign') f.airline = ''; EFB.save('flight'); },
     }));
     return h('form', { class: 'flight-form', onsubmit: (e) => { e.preventDefault(); document.activeElement.blur(); } },
       field('callsign', 'Callsign', 12), field('dep', 'Departure', 4, true), field('arr', 'Arrival', 4, true), field('alt', 'Alternate', 4, true), field('type', 'Aircraft', 8), field('level', 'Level', 8),
@@ -80,7 +89,7 @@
       group('This flight', quick.map(([x, r]) => airport(x, r))),
       group('Pinned', c.pins.map((x) => airport(x))),
       group('Recent', c.recent.filter((x) => !c.pins.includes(x)).map((x) => airport(x))),
-      h('p', { class: 'hint' }, 'Charts open in a new tab, because ChartFox does not allow its pages inside other apps. Log in there once and your browser remembers it.')));
+      h('p', { class: 'hint' }, c.view === 'window' ? 'Charts open in a ChartFox window over the EFB. ChartFox does not allow its pages inside other apps, so it can’t be fixed in place. Pick any airport to bring the window back. On a tablet it opens as a tab.' : 'Charts open in a new tab. You can change this in Settings.')));
   }
   EFB.page('chartfox', { render(el) { root = el; draw(); }, show: draw });
   EFB.on('flight', () => {

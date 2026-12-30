@@ -26,7 +26,7 @@
   EFB.emit = (name, arg) => (bus[name] || []).forEach((fn) => fn(arg));
 
   /* ---------- Defaults ---------- */
-  EFB.BUILTINS = ['fenix', 'gsx', 'chartfox', 'notes', 'settings'];
+  EFB.BUILTINS = ['fenix', 'gsx', 'chartfox', 'notes', 'flappy', 'settings'];
   const app = (id, name, desc, glyph, color) => ({ id, name, desc, icon: { type: 'glyph', value: glyph }, color, url: '', open: 'embed', zoom: 100, dock: true, hidden: false });
   EFB.defaults = () => ({
     v: 1,
@@ -36,25 +36,28 @@
       gsx: { mode: 'localhost', ip: '', port: 8744 },
     },
     theme: { mode: 'deck', accent: 'cyan', wallpaper: 'enroute', color: '#31506b', dim: 0, blur: 0 },
-    size: { ui: 100, icon: 84, labels: true, dock: 'auto' },
+    size: { ui: 100, icon: 84, labels: true, dock: 'auto', home: 'large' },
     clock: { h24: true, seconds: true },
     awake: false,
+    airlineLogo: true,
+    flappyBest: 0,
     apps: [
       app('fenix', 'Fenix EFB', 'A320 tablet', 'plane', '#2c6e9b'),
       app('gsx', 'GSX Remote', 'Ground services', 'truck', '#b3661e'),
       app('chartfox', 'ChartFox', 'Airport charts', 'map', '#3b7d57'),
       app('notes', 'Quick notes', 'ATC scratchpad', 'pen', '#8a7a2c'),
+      { ...app('flappy', 'Flappy Bird', 'For the cruise', 'bird', '#2f7f86'), dock: false },
       app('settings', 'Settings', 'Set up your EFB', 'gear', '#566472'),
     ],
     shortcuts: {
       home: 'Alt+KeyH', notes: 'Alt+KeyN', settings: 'Alt+KeyS', keyboard: 'Alt+KeyK', fullscreen: 'Alt+KeyF', reload: 'Alt+KeyR',
       'app:fenix': 'Alt+Digit1', 'app:gsx': 'Alt+Digit2', 'app:chartfox': 'Alt+Digit3',
     },
-    notes: { side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
+    notes: { view: 'full', side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
     osk: { enabled: false, when: 'touch', size: 100 },
-    chartfox: { link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
+    chartfox: { view: 'window', link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
     simbrief: { user: '' },
-    flight: { callsign: '', dep: '', arr: '', alt: '', type: '', level: '', route: '' },
+    flight: { callsign: '', dep: '', arr: '', alt: '', type: '', level: '', route: '', airline: '' },
   });
 
   /* ---------- Validation (saved data and imported backups both pass through here) ---------- */
@@ -127,9 +130,11 @@
       color: hex(t.color, d.theme.color), dim: num(t.dim, 0, 80, 0), blur: num(t.blur, 0, 30, 0),
     };
     const z = g('size');
-    s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto') };
+    s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto'), home: oneOf(z.home, ['normal', 'large', 'huge'], 'large') };
     s.clock = { h24: g('clock').h24 !== false, seconds: g('clock').seconds !== false };
     s.awake = raw.awake === true;
+    s.airlineLogo = raw.airlineLogo !== false;
+    s.flappyBest = Math.floor(num(raw.flappyBest, 0, 1e6, 0));
 
     const saved = Array.isArray(raw.apps) ? raw.apps.filter(isObj) : [];
     const seen = new Set();
@@ -147,7 +152,8 @@
         hidden: a.hidden === true && id !== 'settings',
       });
     }
-    for (const a of d.apps) if (!seen.has(a.id)) list.push(a);
+    // Built-in apps added since this was saved go in just before Settings.
+    for (const a of d.apps) if (!seen.has(a.id)) { const at = list.findIndex((x) => x.id === 'settings'); list.splice(at < 0 ? list.length : at, 0, a); }
     s.apps = list;
 
     if (isObj(raw.shortcuts)) {
@@ -159,6 +165,7 @@
     }
     const n = g('notes');
     s.notes = {
+      view: oneOf(n.view, ['full', 'side'], 'full'),
       side: oneOf(n.side, ['left', 'right', 'bottom'], 'right'), size: num(n.size, 20, 80, 42),
       template: oneOf(n.template, ['blank', 'grid', 'craft', 'atis', 'vectors', 'taxi'], 'blank'),
       input: oneOf(n.input, ['auto', 'pen', 'any'], 'auto'), paper: oneOf(n.paper, ['dark', 'light'], 'dark'),
@@ -169,12 +176,13 @@
     const c = g('chartfox');
     const codes = (x, max) => (Array.isArray(x) ? [...new Set(x.map(EFB.icao).filter(EFB.isIcao))].slice(0, max) : []);
     s.chartfox = {
+      view: oneOf(c.view, ['window', 'tab'], 'window'),
       link: EFB.parseUrl(str(c.link, 300).replace('{ICAO}', 'ICAO')) && /\{ICAO\}/.test(c.link) ? c.link : d.chartfox.link,
       pins: codes(c.pins, 24), recent: codes(c.recent, 8),
     };
     s.simbrief = { user: str(g('simbrief').user, 60) };
     const f = g('flight');
-    s.flight = { callsign: str(f.callsign, 12), dep: EFB.icao(f.dep), arr: EFB.icao(f.arr), alt: EFB.icao(f.alt), type: str(f.type, 8), level: str(f.level, 8), route: str(f.route, 2000) };
+    s.flight = { callsign: str(f.callsign, 12), dep: EFB.icao(f.dep), arr: EFB.icao(f.arr), alt: EFB.icao(f.alt), type: str(f.type, 8), level: str(f.level, 8), route: str(f.route, 2000), airline: /^[A-Z]{3}$/.test(f.airline) ? f.airline : '' };
     return s;
   };
 

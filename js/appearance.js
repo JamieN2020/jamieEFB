@@ -81,6 +81,7 @@
     const s = EFB.state.size;
     root.style.fontSize = (16 * s.ui) / 100 + 'px';
     root.style.setProperty('--icon-set', s.icon / 16 + 'rem');
+    root.style.setProperty('--home', { normal: 3.25, large: 4.5, huge: 6 }[s.home] + 'rem');
     root.classList.toggle('no-labels', !s.labels);
     layout();
   }

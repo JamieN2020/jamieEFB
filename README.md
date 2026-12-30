@@ -30,10 +30,11 @@ The router can change the PC's address. Reserving it in the router settings stop
 
 ## What's included
 
-- **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots.
-- **Quick notes:** a drawing pad that opens beside any app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
-- **ChartFox:** opens charts for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Charts open in a new tab, because ChartFox doesn't allow its pages inside other apps. It can fill in the flight from SimBrief.
-- **Settings:** connections, themes, background, sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
+- **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots. The JamieEFB logo changes to the airline's when your callsign or flight number matches one of 41 airlines.
+- **Quick notes:** a full-screen drawing pad, which can also sit beside an app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
+- **ChartFox:** opens charts for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Charts open in a ChartFox window placed over the EFB, or in a new tab, because ChartFox doesn't allow its pages inside other apps. It can fill in the flight from SimBrief.
+- **Flappy Bird:** tap, click or press Space.
+- **Settings:** connections, themes, background (including your own image), sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
 - **Your own apps:** **Settings > Apps > Add app**. Give it a name, description, icon and website.
 
 ## Default shortcuts
@@ -75,5 +76,9 @@ Run the browser checks (needs Playwright, and ports 8083 and 8744 free):
 ```bash
 node tests/e2e.js
 ```
+
+## Credits
+
+Airline logo shapes come from [Simple Icons](https://simpleicons.org) (CC0). The logos are trademarks of their airlines and are used only to show which airline a flight belongs to. Airlines without a logo there get a badge with their two-letter code.
 
 The background shows real VOR positions approximately. It is decoration, not for navigation.

@@ -42,6 +42,8 @@
     shift: '<path d="M12 4l7 8h-4v7H9v-7H5z"/>', enter: '<path d="M20 5v8H5M9 9l-4 4 4 4"/>',
     eye: '<path d="M2.5 12c5-8 14-8 19 0-5 8-14 8-19 0z"/><circle cx="12" cy="12" r="2.5"/>',
     eyeoff: '<path d="M2.5 12c5-8 14-8 19 0-5 8-14 8-19 0zM4 20L20 4"/>',
+    bird: '<path d="M4 13a7 6 0 0 1 13-3l4 1.5-3.5 2A7 6 0 0 1 4 13zM4 13l-1.5-3M8 13c1 2 4 2 5 0"/><path d="M14 9.5h.01"/>',
+    side: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14"/>',
     pin: '<path d="M9 3h6l-1 7 3 3v2H7v-2l3-3zM12 15v6"/>',
   };
   EFB.GLYPHS = ['globe', 'plane', 'map', 'radar', 'radio', 'headset', 'cloud', 'compass', 'fuel', 'truck', 'list', 'book', 'clock', 'camera', 'music', 'star', 'link', 'grid', 'pen', 'gear'];

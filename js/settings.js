@@ -74,12 +74,12 @@
   /* ---------- Appearance ---------- */
   function appearance() {
     const t = S().theme, set = (k) => (v) => { t[k] = v; EFB.save('theme'); };
-    const papers = [['enroute', 'Enroute chart'], ['approach', 'Approach'], ['dusk', 'Dusk'], ['plain', 'Plain'], ['color', 'Colour'], ['image', 'Your photo']];
+    const papers = [['enroute', 'Enroute chart'], ['approach', 'Approach'], ['dusk', 'Dusk'], ['plain', 'Plain'], ['color', 'Colour'], ['image', 'Your image']];
     const choose = () => pick('image/*', async (f) => {
       try {
         const ok = await EFB.setPhoto(await EFB.shrinkImage(f, 2560));
         t.wallpaper = 'image'; EFB.save('theme'); draw();
-        if (!ok) EFB.toast('Photo set, but this browser could not store it for next time.');
+        if (!ok) EFB.toast('Image set, but this browser could not store it for next time.');
       } catch (e) { EFB.toast('That file could not be read as an image. Try a JPEG or PNG.'); }
     });
     return [
@@ -89,10 +89,11 @@
       card('Background',
         h('div', { class: 'papers' }, papers.map(([v, n]) => h('button', { class: 'paper p-' + v, style: { '--c': t.color }, 'aria-pressed': String(t.wallpaper === v), onclick: () => { if (v === 'image' && !EFB.getPhoto()) return choose(); set('wallpaper')(v); draw(); } }, h('i'), n))),
         t.wallpaper === 'color' && row('Background colour', null, h('input', { type: 'color', value: t.color, 'aria-label': 'Background colour', oninput: (e) => set('color')(e.target.value) })),
-        EFB.getPhoto() && row('Photo', 'Stored only on this device.', h('div', { class: 'btns' }, h('button', { class: 'btn small', onclick: choose }, 'Change'), h('button', { class: 'btn small', onclick: async () => { await EFB.setPhoto(null); if (t.wallpaper === 'image') t.wallpaper = 'enroute'; EFB.save('theme'); draw(); } }, 'Remove'))),
+        row('Your own image', 'JPEG or PNG. Stored only on this device.', h('div', { class: 'btns' }, h('button', { class: 'btn primary', onclick: choose }, EFB.getPhoto() ? 'Replace image' : 'Upload image'), EFB.getPhoto() && h('button', { class: 'btn small', onclick: async () => { await EFB.setPhoto(null); if (t.wallpaper === 'image') t.wallpaper = 'enroute'; EFB.save('theme'); draw(); } }, 'Remove'))),
         row('Dim', null, slider(t.dim, 0, 80, 5, '%', set('dim'), 'Dim background')),
         row('Blur', null, slider(t.blur, 0, 30, 1, 'px', set('blur'), 'Blur background'))),
       card('Clock and name',
+        row('Show the airline’s logo', 'Replaces the JamieEFB logo when your callsign matches an airline.', toggle(S().airlineLogo, (v) => { S().airlineLogo = v; EFB.save('title'); }, 'Show the airline’s logo')),
         row('Name', 'Shown in the top bar.', text({ value: S().title, maxlength: 30, 'aria-label': 'EFB name', onchange: (e) => { S().title = e.target.value.trim() || 'JamieEFB'; e.target.value = S().title; EFB.save('title'); } })),
         row('24-hour local time', 'UTC is always 24-hour.', toggle(S().clock.h24, (v) => { S().clock.h24 = v; EFB.save('clock'); }, '24-hour local time')),
         row('Show seconds', null, toggle(S().clock.seconds, (v) => { S().clock.seconds = v; EFB.save('clock'); }, 'Show seconds'))),
@@ -106,6 +107,7 @@
       // Applied on release: resizing the page under a finger would move the slider away from it.
       row('Interface', 'Text, buttons and bars.', slider(z.ui, 75, 160, 5, '%', set('ui'), 'Interface size', false)),
       row('Home icons', null, slider(z.icon, 56, 150, 2, 'px', set('icon'), 'Home icon size')),
+      row('Home button', 'The button at the start of the dock.', EFB.seg([['normal', 'Normal'], ['large', 'Large'], ['huge', 'Extra large']], z.home, set('home'), 'Home button size'), true),
       row('App names on the home screen', null, toggle(z.labels, set('labels'), 'App names on the home screen')),
       row('Dock position', 'Automatic uses the left on wide screens and the bottom on tall ones.', EFB.seg([['auto', 'Automatic'], ['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']], z.dock, set('dock'), 'Dock position'), true),
       h('p', { class: 'hint' }, 'Embedded apps have their own size. Use the minus and plus buttons in the top bar while the app is open.')),
@@ -125,7 +127,7 @@
         h('div', { class: 'app-actions' },
           EFB.iconBtn('up', `Move ${a.name} up`, () => move(i, -1), { 'data-m': 'up', disabled: i === 0 || null }),
           EFB.iconBtn('down', `Move ${a.name} down`, () => move(i, 1), { 'data-m': 'down', disabled: i === list.length - 1 || null }),
-          a.id !== 'notes' && EFB.iconBtn('pin', `Show ${a.name} in the dock`, () => { a.dock = !a.dock; EFB.save('apps'); draw(); }, { 'aria-pressed': String(a.dock) }),
+          EFB.iconBtn('pin', `Show ${a.name} in the dock`, () => { a.dock = !a.dock; EFB.save('apps'); draw(); }, { 'aria-pressed': String(a.dock) }),
           a.id !== 'settings' && EFB.iconBtn(a.hidden ? 'eyeoff' : 'eye', a.hidden ? `Show ${a.name}` : `Hide ${a.name}`, () => { a.hidden = !a.hidden; EFB.save('apps'); draw(); }),
           EFB.iconBtn('pen', `Edit ${a.name}`, () => { editing = JSON.parse(JSON.stringify(a)); draw(true); }))))),
     ];
@@ -170,7 +172,7 @@
       h('div', { class: 'field' }, h('label', {}, 'Icon'), EFB.seg([['glyph', 'Symbol'], ['text', 'Letters or emoji'], ['image', 'Picture']], e.icon.type, drawIcon, 'Icon type'), iconBox),
       h('div', { class: 'field' }, h('label', {}, 'Icon colour'), h('div', { class: 'swatches' }, COLORS.map((c, i) => h('button', { class: 'swatch', style: { '--c': c }, 'aria-label': 'Colour ' + (i + 1), 'aria-pressed': String(e.color === c), onclick: (x) => { e.color = c; for (const b of x.currentTarget.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === x.currentTarget)); paint(); } })), h('input', { type: 'color', value: e.color, 'aria-label': 'Custom colour', oninput: (x) => { e.color = x.target.value; for (const b of x.target.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false'); paint(); } }))),
       !builtin && row('Open', 'Some sites refuse to load inside another page. If yours stays blank, use a new tab.', EFB.seg([['embed', 'Inside the EFB'], ['window', 'In a new tab']], e.open, (v) => (e.open = v), 'Open'), true),
-      e.id !== 'notes' && row('Show in the dock', null, toggle(e.dock, (v) => (e.dock = v), 'Show in the dock')),
+      row('Show in the dock', null, toggle(e.dock, (v) => (e.dock = v), 'Show in the dock')),
       h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'submit' }, e.id ? 'Save' : 'Add app'), h('button', { class: 'btn', onclick: back }, 'Cancel'),
         e.id && !builtin && h('span', { class: 'grow' }), e.id && !builtin && h('button', { class: 'btn danger', onclick: remove }, 'Delete app')))];
   }
@@ -213,7 +215,8 @@
   function notes() {
     const n = S().notes, set = (k) => (v) => { n[k] = v; EFB.save('notes'); };
     return [card('Quick notes',
-      row('Panel position', 'On small screens, notes cover the app instead.', EFB.seg([['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], n.side, set('side'), 'Panel position'), true),
+      row('Open notes', 'You can also switch with the button at the top of the notes.', EFB.seg([['full', 'Full screen'], ['side', 'Beside the app']], n.view, set('view'), 'Open notes'), true),
+      row('Panel position', 'Used when notes open beside the app.', EFB.seg([['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], n.side, set('side'), 'Panel position'), true),
       row('Panel size', 'You can also drag its edge.', slider(n.size, 20, 80, 1, '%', set('size'), 'Panel size')),
       row('New pages use', null, EFB.seg(Object.entries(EFB.NOTE_TEMPLATES), n.template, set('template'), 'New pages use'), true),
       row('Paper', null, EFB.seg([['dark', 'Dark'], ['light', 'Light']], n.paper, set('paper'), 'Paper')),
@@ -229,7 +232,7 @@
     return [
       card('SimBrief', row('Username or pilot ID', 'Used to import your latest flight plan. It is sent only to simbrief.com, when you press Import.', text({ value: S().simbrief.user, maxlength: 60, 'aria-label': 'SimBrief username or pilot ID', onchange: (e) => { S().simbrief.user = e.target.value.trim(); EFB.save(); } })),
         h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => EFB.importSimBrief() }, 'Import latest flight'))),
-      card('ChartFox', link.el),
+      card('ChartFox', row('Open charts', 'ChartFox does not allow its pages inside other apps.', EFB.seg([['window', 'Window over the EFB'], ['tab', 'New tab']], S().chartfox.view, (v) => { S().chartfox.view = v; EFB.save(); }, 'Open charts'), true), link.el),
     ];
   }
   function keyboard() {

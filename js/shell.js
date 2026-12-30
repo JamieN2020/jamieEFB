@@ -110,7 +110,7 @@
       if (PAGES[id]) PAGES[id].render(views[id].el); else load(id);
     } else if (PAGES[id] && PAGES[id].show) PAGES[id].show();
     for (const [k, v] of Object.entries(views)) { v.el.classList.toggle('active', k === id); v.el.inert = k !== id; }
-    if (EFB.notes.isFull()) EFB.notes.full(false);
+    if (EFB.notes.isCovering()) EFB.notes.toggle(false);
     document.title = a ? `${a.name} | ${EFB.state.title}` : EFB.state.title;
     status(); dock();
   }
@@ -149,14 +149,14 @@
       h('i'), h('span', {}, id === 'fenix' ? 'Fenix' : 'GSX'), h('span', { class: 'sr' }, EFB.up[id] ? 'connected' : 'not connected'));
     clockEl = h('span', { class: 'bar-clock' });
     $('status').replaceChildren(
-      h('div', { class: 'bar-left' }, h('strong', {}, a ? a.name : EFB.state.title),
+      h('div', { class: 'bar-left' }, h('strong', {}, a ? a.name : 'Home'),
         framed && h('div', { class: 'bar-tools' },
           EFB.iconBtn('reload', 'Reload app', reload),
           EFB.iconBtn('minus', 'Smaller', () => setZoom(-10)), h('span', { class: 'zoom' }, a.zoom + '%'), EFB.iconBtn('plus', 'Larger', () => setZoom(10)),
           EFB.iconBtn('popout', 'Open in a new tab', () => EFB.popout(urlOf(a))),
           EFB.iconBtn('gear', 'App settings', () => (isLink(current) ? EFB.openSettings('connections') : EFB.openSettings('apps', current))),
           EFB.iconBtn('close', 'Close app', () => EFB.closeApp(current)))),
-      h('div', { class: 'bar-right' }, dot('fenix'), dot('gsx'), clockEl, EFB.iconBtn('expand', 'Full screen', fullscreen)));
+      h('div', { class: 'bar-right' }, dot('fenix'), dot('gsx'), clockEl, EFB.iconBtn('expand', 'Full screen', fullscreen), EFB.brand()));
     tick();
   }
   function tick() {
@@ -168,11 +168,11 @@
   function dock() {
     const btn = (label, face, fn, on, running) => h('button', { class: 'dock-btn', 'aria-label': label, title: label, 'aria-current': on ? 'page' : null, 'data-running': running || null, onclick: fn }, face);
     $('dock').replaceChildren(
-      btn('Home', EFB.icon('home'), () => EFB.go('home'), current === 'home'),
-      h('div', { class: 'dock-apps' }, EFB.state.apps.filter((a) => a.dock && !a.hidden && a.id !== 'notes').map((a) =>
-        btn(a.name, EFB.tile(a), () => EFB.go(a.id), current === a.id, !!views[a.id] && !PAGES[a.id]))),
+      h('button', { class: 'dock-btn home-btn', 'aria-label': 'Home', title: 'Home', 'aria-current': current === 'home' ? 'page' : null, onclick: () => EFB.go('home') }, EFB.icon('home')),
+      h('div', { class: 'dock-apps' }, EFB.state.apps.filter((a) => a.dock && !a.hidden).map((a) =>
+        btn(a.name, EFB.tile(a), () => EFB.go(a.id), a.id === 'notes' ? EFB.notes.isOpen() : current === a.id, !!views[a.id] && !PAGES[a.id]))),
       ...(EFB.state.osk.enabled ? [btn('On-screen keyboard', EFB.icon('keyboard'), () => EFB.osk.toggle(), EFB.osk.visible())] : []),
-      h('button', { class: 'dock-btn notes-btn', 'aria-label': 'Quick notes', title: 'Quick notes', 'aria-pressed': String(EFB.notes.isOpen()), onclick: () => EFB.notes.toggle() }, EFB.icon('pen')));
+      h('button', { class: 'dock-btn notes-btn' + (EFB.state.apps.some((a) => a.id === 'notes' && a.dock && !a.hidden) ? ' spare' : ''), 'aria-label': 'Quick notes', title: 'Quick notes', 'aria-pressed': String(EFB.notes.isOpen()), onclick: () => EFB.notes.toggle() }, EFB.icon('pen')));
   }
 
   /* ---------- Keyboard shortcuts ---------- */
@@ -212,7 +212,7 @@
 
   EFB.shell = {
     init() {
-      EFB.on('up', status); EFB.on('clock', status); EFB.on('title', () => { document.title = EFB.state.title; status(); });
+      EFB.on('up', status); EFB.on('clock', status); EFB.on('flight', status); EFB.on('title', () => { document.title = EFB.state.title; status(); });
       EFB.on('apps', () => {
         for (const id of Object.keys(views)) {
           if (PAGES[id]) continue;

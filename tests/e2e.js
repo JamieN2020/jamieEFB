@@ -8,7 +8,7 @@ const test = (n, f) => tests.push([n, f]);
 const only = process.argv[2];
 
 test('home, clock, and offline panel that recovers', async ({ page, shot }) => {
-  assert.equal(await page.locator('.app').count(), 5); assert.doesNotMatch(await page.innerText('body'), /false|undefined|null|NaN/);
+  assert.equal(await page.locator('.app').count(), 6); assert.doesNotMatch(await page.innerText('body'), /false|undefined|null|NaN/);
   assert.match(await page.locator('.big-clock').innerText(), /^\d\d:\d\d:\d\d/);
   await shot('home');
   await page.click('[data-app=fenix]');
@@ -50,8 +50,8 @@ test('add, edit, delete, undo a custom app; bad urls refused', async ({ page, sh
   await page.keyboard.press('Alt+h'); await page.click('.app:has-text("My <b>app</b>")');
   await page.frameLocator('iframe').locator('h1:has-text("MINE")').waitFor();
   await page.click('[aria-label="App settings"]'); await page.getByLabel('Name', { exact: true }).fill('Renamed'); await page.click('form >> text=Save');
-  await page.click('[aria-label="Edit Renamed"]'); await page.click('text=Delete app'); assert.equal(await page.locator('.app-row').count(), 5);
-  await page.click('.toast >> text=Undo'); assert.equal(await page.locator('.app-row').count(), 6); await shot('apps');
+  await page.click('[aria-label="Edit Renamed"]'); await page.click('text=Delete app'); assert.equal(await page.locator('.app-row').count(), 6);
+  await page.click('.toast >> text=Undo'); assert.equal(await page.locator('.app-row').count(), 7); await shot('apps');
   s.closeAllConnections(); s.close();
 });
 const ink = (page) => page.evaluate(() => { const n = EFB.notesData(); return n.pages[n.cur].strokes.length; });
@@ -62,10 +62,11 @@ test('notes: draw, undo, erase, forms, pages, persistence', async ({ page, shot 
   await page.keyboard.press('Control+z'); assert.equal(await ink(page), 1); await page.keyboard.press('Control+y'); assert.equal(await ink(page), 2);
   await shot('notes');
   await page.keyboard.press('e'); await draw(page); assert.equal(await ink(page), 1);
-  await page.click('[aria-label="New page"]'); assert.equal(await page.locator('.count').innerText(), '1 / 1'.replace(/1/g, '2'));
+  await page.click('[aria-label="New page"]'); assert.equal(await page.locator('.count').innerText(), 'Page 2 / 2');
   await page.waitForTimeout(500); await page.reload(); await page.keyboard.press('Alt+n');
   await page.waitForFunction(() => EFB.notesData().pages.length === 2);
   await page.click('[aria-label="Previous page"]'); assert.equal(await ink(page), 1);
+  await page.click('[aria-label="Show beside the app"]');
   const g = await page.locator('.grip').boundingBox(); await page.mouse.move(g.x + 5, 400); await page.mouse.down(); await page.mouse.move(400, 400); await page.mouse.up();
   assert(await page.evaluate(() => EFB.state.notes.size) > 55); await shot('notes-wide');
   const d = page.waitForEvent('download'); await page.click('[aria-label="Save page as image"]'); assert.match((await d).suggestedFilename(), /png$/);
@@ -82,9 +83,42 @@ test('chartfox: search, pin, open tab, simbrief', async ({ page, ctx, shot }) =>
   await ctx.route('https://www.simbrief.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { general: { icao_airline: 'EZY', flight_number: '12', route: 'BPK Q295 BRAIN', initial_altitude: '37000' }, origin: { icao_code: 'EGLL' }, destination: { icao_code: 'EHAM' }, alternate: [{ icao_code: 'EHRD' }], aircraft: { icaocode: 'A320' }, atc: { callsign: 'EZY12AB' } } }));
   await page.evaluate(() => { EFB.state.simbrief.user = 'someone'; EFB.save(); });
   await page.keyboard.press('Alt+Digit3'); await page.click('text=Import from SimBrief'); await page.waitForSelector('.airport-open:has-text("EHRD")');
-  const pop = ctx.waitForEvent('page'); await page.getByLabel('Airport ICAO code').fill('egkk'); await page.keyboard.press('Enter'); assert.equal((await pop).url(), 'https://chartfox.org/EGKK'); await (await pop).close();
+  const pop = ctx.waitForEvent('page'); await page.getByLabel('Airport ICAO code').fill('egkk'); await page.keyboard.press('Enter'); assert.equal((await pop).url(), 'https://chartfox.org/EGKK');   await page.getByLabel('Airport ICAO code').fill('EGLL'); await page.keyboard.press('Enter'); for (let i = 0; i < 40 && ctx.pages().map((p) => p.url()).slice(1).join() !== 'https://chartfox.org/EGLL'; i++) await page.waitForTimeout(50);
+  assert.deepEqual(ctx.pages().map((p) => p.url()).slice(1), ['https://chartfox.org/EGLL']); await ctx.pages()[1].close(); // the same window was reused
   await page.click('[aria-label="Pin EGKK"]'); await page.waitForSelector('text=Pinned'); await shot('chartfox');
-    await page.keyboard.press('Alt+h'); assert.match(await page.locator('.strip').innerText(), /EZY12AB[\s\S]*EGLL[\s\S]*EHAM[\s\S]*EHRD/); await shot('home-flight');
+    assert.equal(await page.locator('.brand-mark').getAttribute('data-airline'), 'easyJet');
+  await page.keyboard.press('Alt+h'); assert.match(await page.locator('.strip').innerText(), /EZY12AB[\s\S]*EGLL[\s\S]*EHAM[\s\S]*EHRD/); await shot('home-flight');
+});
+test('scratchpad fills the screen, sits in the dock, and closes', async ({ page, shot }) => {
+  await page.click('.dock-apps [aria-label="Quick notes"]'); await page.waitForSelector('.count');
+  assert.deepEqual(await page.evaluate(() => { const r = document.getElementById('notes').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), [0, 0, 1180, 820]);
+  await draw(page); await draw(page, 200); await page.click('text=Undo'); assert.equal(await ink(page), 1);
+  await page.click('text=Eraser'); await draw(page); assert.equal(await ink(page), 0); await page.click('text=Undo'); await page.click('text=New page'); await page.click('text=ATIS');
+  assert.match(await page.locator('.count').innerText(), /Page 2 \/ 2/); await page.click('[aria-label="Pen (P)"]'); await draw(page); await shot('pad');
+  await page.keyboard.press('Escape'); await page.click('[data-app=gsx]');
+});
+test('airline from callsign, with logo off switch', async ({ page, shot }) => {
+  const of = (callsign, airline = '') => page.evaluate((f) => (EFB.airlineOf(f) || {}).name || null, { callsign, airline });
+  for (const [c, n] of [['BAW12AB', 'British Airways'], ['SHT4K', 'British Airways'], ['EJU33TV', 'easyJet'], ['BA123', 'British Airways'], ['U28001', 'easyJet'], ['EXS1AB', 'Jet2'], ['RYR99', 'Ryanair'], ['GABCD', null], ['', null], ['ZZZ1', null]]) assert.equal(await of(c), n, c);
+  assert.equal(await of('ZZZ1', 'DLH'), 'Lufthansa');
+  await page.evaluate(() => { document.body.innerHTML = '<div id=g style="display:grid;grid-template-columns:repeat(7,150px);gap:14px;padding:20px;position:relative"></div>'; const seen = new Set(); for (let a = 0; a < 17576; a++) { const c = String.fromCharCode(65 + a / 676, 65 + (a / 26) % 26, 65 + a % 26); const x = EFB.airlineOf({ callsign: c + '1' }); if (!x || seen.has(x.name)) continue; seen.add(x.name); EFB.state.flight.callsign = c + '1'; EFB.state.title = x.name; const b = EFB.brand(); b.style.fontSize = '12px'; document.getElementById('g').append(b); } window.n = seen.size; });
+  assert.equal(await page.evaluate(() => window.n), 41); await shot('airlines');
+});
+test('home button size setting', async ({ page, shot }) => {
+  const w = async () => (await page.locator('.home-btn').boundingBox()).width;
+  assert.equal(await w(), 72); await page.evaluate(() => EFB.openSettings('sizes')); await page.click('text=Extra large'); assert.equal(await w(), 96); await shot('sizes'); await page.click('text=Normal'); assert.equal(await w(), 52);
+});
+test('flappy bird: playable, scores, saves best, pauses', async ({ page, shot }) => {
+  await page.click('[data-app=flappy]'); await page.waitForTimeout(150); await shot('flappy-ready'); await page.keyboard.press('Space');
+  await page.evaluate(() => { window.pilot = setInterval(() => { const s = EFB.flappy.peek(); if (s.mode !== 'play') return; const p = s.pipes.find((q) => q.x + 62 > s.x - 13); if (s.y > (p ? p.y + 22 : 240) && s.v > -100) EFB.flappy.flap(); }, 8); });
+  await page.waitForFunction(() => EFB.flappy.peek().score >= 5, null, { timeout: 20000 }); await shot('flappy');
+  await page.keyboard.press('Alt+n'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => EFB.flappy.peek().mode), 'paused'); await page.keyboard.press('Escape');
+  await page.evaluate(() => { clearInterval(window.pilot); EFB.flappy.flap(); }); await page.waitForFunction(() => EFB.flappy.peek().mode === 'dead'); await shot('flappy-dead');
+  await page.reload(); assert(await page.evaluate(() => EFB.state.flappyBest) >= 5);
+});
+test('settings saved by the first version still load', async ({ page }) => {
+  await page.evaluate(() => { const s = EFB.state; s.apps = s.apps.filter((a) => a.id !== 'flappy'); for (const k of ['airlineLogo', 'flappyBest']) delete s[k]; delete s.notes.view; delete s.size.home; delete s.chartfox.view; s.links.gsx.port = 9000; EFB.save(); });
+  await page.reload(); assert.deepEqual(await page.evaluate(() => [EFB.state.apps.map((a) => a.id).slice(-2), EFB.state.links.gsx.port, EFB.state.notes.view, EFB.state.airlineLogo]), [['flappy', 'settings'], 9000, 'full', true]);
 });
 test('keyboard: arrows on home, recorded shortcut', async ({ page }) => {
   await page.focus('[data-app=fenix]'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.dataset.app), 'gsx');
@@ -108,13 +142,13 @@ test('backup restores; junk and hostile files are handled', async ({ page }) => 
   await restore('nope'); await page.waitForSelector('text=isn’t a JamieEFB backup');
   await restore(JSON.stringify(j)); await Promise.all([page.waitForEvent('load'), page.click('text=Replace and restore')]);
   await page.waitForFunction(() => EFB.notesData().pages.length === 1);
-  assert.deepEqual(await page.evaluate(() => [EFB.state.title, EFB.state.apps.length, EFB.state.links.gsx.port]), ['Restored', 5, 8744]); assert.equal(await ink(page), 1);
+  assert.deepEqual(await page.evaluate(() => [EFB.state.title, EFB.state.apps.length, EFB.state.links.gsx.port]), ['Restored', 6, 8744]); assert.equal(await ink(page), 1);
 });
 test('themes, wallpaper photo, and layouts fit every screen', async ({ page, shot }) => {
   await page.evaluate(() => { EFB.state.flight = { callsign: 'BAW123', dep: 'EGLL', arr: 'LFPG', alt: 'LFPO', type: 'A320', level: 'FL250', route: 'BPK Q295 SOMVA' }; EFB.save('flight'); });
   for (const [t, w, a] of [['day', 'enroute', 'cyan'], ['night', 'approach', 'amber'], ['red', 'enroute', 'green'], ['deck', 'dusk', 'magenta']]) { await page.evaluate(([t, w, a]) => { Object.assign(EFB.state.theme, { mode: t, wallpaper: w, accent: a }); EFB.save('theme'); }, [t, w, a]); await shot('theme-' + t); }
   await page.keyboard.press('Alt+s'); await page.click('.set-nav >> text=Appearance');
-  const c = page.waitForEvent('filechooser'); await page.click('text=Your photo'); await (await c).setFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="teal"/></svg>') });
+  const c = page.waitForEvent('filechooser'); await page.click('text=Upload image'); await (await c).setFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="teal"/></svg>') });
   await page.waitForSelector('#wallpaper img'); await page.reload(); await page.waitForSelector('#wallpaper img', { state: 'attached' });
   for (const [n, w, h] of [['phone', 375, 700], ['phone-land', 740, 360], ['tab-port', 820, 1180], ['tab-land', 1180, 820], ['desk', 1920, 1080]]) {
     await page.setViewportSize({ width: w, height: h });
