@@ -3,6 +3,9 @@
   'use strict';
   const EFB = (window.EFB = {});
 
+  // True in the desktop version, which can show ChartFox inside a tab (see desktop/main.js).
+  EFB.desktop = / Electron\//.test(navigator.userAgent);
+
   /* ---------- DOM helper ---------- */
   // h('button', {class, onclick, 'aria-label'}, ...children). Text is always inserted as text.
   EFB.h = function (tag, props, ...kids) {
@@ -36,7 +39,7 @@
       gsx: { mode: 'localhost', ip: '', port: 8744 },
     },
     theme: { mode: 'deck', accent: 'cyan', wallpaper: 'enroute', color: '#31506b', dim: 0, blur: 0 },
-    size: { ui: 100, icon: 84, labels: true, dock: 'auto', home: 'large' },
+    size: { ui: 100, icon: 84, labels: true, dock: 'auto', home: 'large', bar: 'large' },
     clock: { h24: true, seconds: true },
     awake: false,
     airlineLogo: true,
@@ -130,7 +133,7 @@
       color: hex(t.color, d.theme.color), dim: num(t.dim, 0, 80, 0), blur: num(t.blur, 0, 30, 0),
     };
     const z = g('size');
-    s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto'), home: oneOf(z.home, ['normal', 'large', 'huge'], 'large') };
+    s.size = { ui: num(z.ui, 75, 160, 100), icon: num(z.icon, 56, 150, 84), labels: z.labels !== false, dock: oneOf(z.dock, ['auto', 'left', 'right', 'bottom'], 'auto'), home: oneOf(z.home, ['normal', 'large', 'huge'], 'large'), bar: oneOf(z.bar, ['normal', 'large', 'huge'], 'large') };
     s.clock = { h24: g('clock').h24 !== false, seconds: g('clock').seconds !== false };
     s.awake = raw.awake === true;
     s.airlineLogo = raw.airlineLogo !== false;

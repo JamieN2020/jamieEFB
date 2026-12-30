@@ -108,6 +108,7 @@
       row('Interface', 'Text, buttons and bars.', slider(z.ui, 75, 160, 5, '%', set('ui'), 'Interface size', false)),
       row('Home icons', null, slider(z.icon, 56, 150, 2, 'px', set('icon'), 'Home icon size')),
       row('Home button', 'The button at the start of the dock.', EFB.seg([['normal', 'Normal'], ['large', 'Large'], ['huge', 'Extra large']], z.home, set('home'), 'Home button size'), true),
+      row('Top bar', 'A taller bar shows a bigger logo.', EFB.seg([['normal', 'Normal'], ['large', 'Large'], ['huge', 'Extra large']], z.bar, set('bar'), 'Top bar size'), true),
       row('App names on the home screen', null, toggle(z.labels, set('labels'), 'App names on the home screen')),
       row('Dock position', 'Automatic uses the left on wide screens and the bottom on tall ones.', EFB.seg([['auto', 'Automatic'], ['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']], z.dock, set('dock'), 'Dock position'), true),
       h('p', { class: 'hint' }, 'Embedded apps have their own size. Use the minus and plus buttons in the top bar while the app is open.')),
@@ -232,7 +233,7 @@
     return [
       card('SimBrief', row('Username or pilot ID', 'Used to import your latest flight plan. It is sent only to simbrief.com, when you press Import.', text({ value: S().simbrief.user, maxlength: 60, 'aria-label': 'SimBrief username or pilot ID', onchange: (e) => { S().simbrief.user = e.target.value.trim(); EFB.save(); } })),
         h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => EFB.importSimBrief() }, 'Import latest flight'))),
-      card('ChartFox', row('Open charts', 'ChartFox does not allow its pages inside other apps.', EFB.seg([['window', 'Window over the EFB'], ['tab', 'New tab']], S().chartfox.view, (v) => { S().chartfox.view = v; EFB.save(); }, 'Open charts'), true), link.el),
+      card('ChartFox', row('Open charts', EFB.desktop ? 'In this desktop version, charts open in tabs inside the ChartFox app.' : 'ChartFox does not let web pages show it inside them. The desktop version of JamieEFB can.', !EFB.desktop && EFB.seg([['window', 'Window over the EFB'], ['tab', 'New tab']], S().chartfox.view, (v) => { S().chartfox.view = v; EFB.save(); }, 'Open charts'), true), link.el),
     ];
   }
   function keyboard() {

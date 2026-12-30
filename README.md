@@ -1,6 +1,6 @@
 # JamieEFB
 
-A personal electronic flight bag for flight simulation. It is plain HTML, CSS and JavaScript with no server, no install and no build step.
+A personal electronic flight bag for flight simulation. It is plain HTML, CSS and JavaScript with no server, no install and no build step. There is also an optional desktop version for your PC that shows ChartFox inside the app.
 
 ## Start it
 
@@ -10,6 +10,26 @@ A personal electronic flight bag for flight simulation. It is plain HTML, CSS an
 
 - **Android:** copy the file across and open it with a browser. If your file manager only previews it, choose *Open with* and pick the browser.
 - **iPad:** the Files app only previews HTML and may not run the app. Open the file in an app that runs local HTML pages with JavaScript.
+
+## Desktop version (optional)
+
+ChartFox doesn't let web pages show it inside them, so `index.html` has to open charts in a separate window. The desktop version is the same EFB in its own window, and each ChartFox tab is a real mini browser inside the app.
+
+1. Install the LTS version of [Node.js](https://nodejs.org).
+2. Open the `desktop` folder and double-click **Start JamieEFB.bat**. The first start downloads Electron, which takes a few minutes and about 300 MB.
+3. Log in to ChartFox in a tab. You stay logged in for next time.
+
+On a Mac or Linux, run these in the `desktop` folder instead:
+
+```bash
+npm ci
+```
+
+```bash
+npm start
+```
+
+The desktop version keeps its own settings and notes. To copy yours across, save a backup in the browser and restore it in the desktop version (**Settings > Backup and reset**).
 
 ## Connect Fenix and GSX
 
@@ -30,9 +50,9 @@ The router can change the PC's address. Reserving it in the router settings stop
 
 ## What's included
 
-- **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots. The JamieEFB logo changes to the airline's when your callsign or flight number matches one of 41 airlines.
+- **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots. The airline's logo replaces the JamieEFB logo when your callsign or flight number matches one of 46 airlines.
 - **Quick notes:** a full-screen drawing pad, which can also sit beside an app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
-- **ChartFox:** opens charts for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Charts open in a ChartFox window placed over the EFB, or in a new tab, because ChartFox doesn't allow its pages inside other apps. It can fill in the flight from SimBrief.
+- **ChartFox:** an Airports tab for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Each airport opens in its own tab. In the desktop version the tab shows ChartFox itself; in a browser it controls a ChartFox window placed over the EFB. It can fill in the flight from SimBrief.
 - **Flappy Bird:** tap, click or press Space.
 - **Settings:** connections, themes, background (including your own image), sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
 - **Your own apps:** **Settings > Apps > Add app**. Give it a name, description, icon and website.
@@ -79,6 +99,6 @@ node tests/e2e.js
 
 ## Credits
 
-Airline logo shapes come from [Simple Icons](https://simpleicons.org) (CC0). The logos are trademarks of their airlines and are used only to show which airline a flight belongs to. Airlines without a logo there get a badge with their two-letter code.
+Airline logo files come from [Flyt Wingsuit](https://github.com/leonardomoreira/flyt-wingsuit). The logos are trademarks of their airlines and are used only to show which airline a flight belongs to. No licence to the trademarks is given, so get permission before using them in anything you publish or sell.
 
 The background shows real VOR positions approximately. It is decoration, not for navigation.

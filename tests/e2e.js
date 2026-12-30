@@ -83,10 +83,13 @@ test('chartfox: search, pin, open tab, simbrief', async ({ page, ctx, shot }) =>
   await ctx.route('https://www.simbrief.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { general: { icao_airline: 'EZY', flight_number: '12', route: 'BPK Q295 BRAIN', initial_altitude: '37000' }, origin: { icao_code: 'EGLL' }, destination: { icao_code: 'EHAM' }, alternate: [{ icao_code: 'EHRD' }], aircraft: { icaocode: 'A320' }, atc: { callsign: 'EZY12AB' } } }));
   await page.evaluate(() => { EFB.state.simbrief.user = 'someone'; EFB.save(); });
   await page.keyboard.press('Alt+Digit3'); await page.click('text=Import from SimBrief'); await page.waitForSelector('.airport-open:has-text("EHRD")');
-  const pop = ctx.waitForEvent('page'); await page.getByLabel('Airport ICAO code').fill('egkk'); await page.keyboard.press('Enter'); assert.equal((await pop).url(), 'https://chartfox.org/EGKK');   await page.getByLabel('Airport ICAO code').fill('EGLL'); await page.keyboard.press('Enter'); for (let i = 0; i < 40 && ctx.pages().map((p) => p.url()).slice(1).join() !== 'https://chartfox.org/EGLL'; i++) await page.waitForTimeout(50);
-  assert.deepEqual(ctx.pages().map((p) => p.url()).slice(1), ['https://chartfox.org/EGLL']); await ctx.pages()[1].close(); // the same window was reused
+  const pop = ctx.waitForEvent('page'); await page.getByLabel('Airport ICAO code').fill('egkk'); await page.keyboard.press('Enter'); assert.equal((await pop).url(), 'https://chartfox.org/EGKK');   assert.match(await page.locator('.cf-pane.on').innerText(), /EGKK is open in the ChartFox window/); await shot('cf-tab'); await page.click('.cf-tab >> text=Airports');
+  await page.getByLabel('Airport ICAO code').fill('EGLL'); await page.keyboard.press('Enter'); for (let i = 0; i < 40 && ctx.pages().map((p) => p.url()).slice(1).join() !== 'https://chartfox.org/EGLL'; i++) await page.waitForTimeout(50);
+  assert.deepEqual(ctx.pages().map((p) => p.url()).slice(1), ['https://chartfox.org/EGLL']); // the same window was reused
+  assert.deepEqual(await page.locator('.cf-tab').allInnerTexts(), ['Airports', 'EGKK', 'EGLL']);
+  await page.click('[aria-label="Close EGKK tab"]'); await page.click('[aria-label="Close EGLL tab"]'); await page.waitForSelector('text=Your flight'); await page.waitForTimeout(100); assert.equal(ctx.pages().length, 1); // closing the last tab closes the window
   await page.click('[aria-label="Pin EGKK"]'); await page.waitForSelector('text=Pinned'); await shot('chartfox');
-    assert.equal(await page.locator('.brand-mark').getAttribute('data-airline'), 'easyJet');
+    assert.equal(await page.locator('.brand').getAttribute('data-airline'), 'easyJet'); assert.doesNotMatch(await page.innerText('#status'), /EFB/);
   await page.keyboard.press('Alt+h'); assert.match(await page.locator('.strip').innerText(), /EZY12AB[\s\S]*EGLL[\s\S]*EHAM[\s\S]*EHRD/); await shot('home-flight');
 });
 test('scratchpad fills the screen, sits in the dock, and closes', async ({ page, shot }) => {
@@ -101,8 +104,10 @@ test('airline from callsign, with logo off switch', async ({ page, shot }) => {
   const of = (callsign, airline = '') => page.evaluate((f) => (EFB.airlineOf(f) || {}).name || null, { callsign, airline });
   for (const [c, n] of [['BAW12AB', 'British Airways'], ['SHT4K', 'British Airways'], ['EJU33TV', 'easyJet'], ['BA123', 'British Airways'], ['U28001', 'easyJet'], ['EXS1AB', 'Jet2'], ['RYR99', 'Ryanair'], ['GABCD', null], ['', null], ['ZZZ1', null]]) assert.equal(await of(c), n, c);
   assert.equal(await of('ZZZ1', 'DLH'), 'Lufthansa');
-  await page.evaluate(() => { document.body.innerHTML = '<div id=g style="display:grid;grid-template-columns:repeat(7,150px);gap:14px;padding:20px;position:relative"></div>'; const seen = new Set(); for (let a = 0; a < 17576; a++) { const c = String.fromCharCode(65 + a / 676, 65 + (a / 26) % 26, 65 + a % 26); const x = EFB.airlineOf({ callsign: c + '1' }); if (!x || seen.has(x.name)) continue; seen.add(x.name); EFB.state.flight.callsign = c + '1'; EFB.state.title = x.name; const b = EFB.brand(); b.style.fontSize = '12px'; document.getElementById('g').append(b); } window.n = seen.size; });
-  assert.equal(await page.evaluate(() => window.n), 41); await shot('airlines');
+  const say = (c) => page.evaluate((x) => { EFB.state.flight.callsign = x; EFB.save('flight'); return document.querySelector('.brand').dataset.airline || document.querySelector('.brand').innerText; }, c);
+  assert.deepEqual([await say('SWR8K'), await say('XYZ123'), await say('')], ['SWISS', 'JamieEFB', 'JamieEFB']);
+  await page.evaluate(() => { document.body.innerHTML = '<div id=g style="display:grid;grid-template-columns:repeat(5,225px);gap:14px;padding:20px;position:relative;--bar-now:4.75rem;justify-items:start"></div>'; const seen = new Set(); for (let a = 0; a < 17576; a++) { const c = String.fromCharCode(65 + a / 676, 65 + (a / 26) % 26, 65 + a % 26); const x = EFB.airlineOf({ callsign: c + '1' }); if (!x || seen.has(x.name)) continue; seen.add(x.name); EFB.state.flight.callsign = c + '1'; EFB.state.title = x.name; const b = EFB.brand(); b.style.fontSize = '12px'; document.getElementById('g').append(b); } window.n = seen.size; });
+  assert.equal(await page.evaluate(() => window.n), 46); assert.deepEqual(await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().then(() => i.naturalWidth > 0, () => false)))), Array(46).fill(true)); await shot('airlines');
 });
 test('home button size setting', async ({ page, shot }) => {
   const w = async () => (await page.locator('.home-btn').boundingBox()).width;

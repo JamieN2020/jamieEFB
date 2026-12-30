@@ -1,0 +1,9 @@
+{
+  "name": "jamieefb-desktop",
+  "version": "1.0.0",
+  "description": "JamieEFB in its own window, with ChartFox in tabs",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "45.8.3" }
+}
