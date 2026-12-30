@@ -157,7 +157,6 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 .search { display: flex; gap: .625rem; max-width: 26rem; } .search .btn { flex: none; }
 .airports { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
 .airport { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); } .airport-open { flex: 1; text-align: left; padding: .625rem .875rem; min-height: 3.5rem; } .airport-open small { display: block; } .airport-open b { font: 600 1.5rem/1.1 var(--figures); } .airport .ibtn[aria-pressed=true] { background: none; color: var(--accent); } .airport [aria-pressed=true] .ico { fill: currentColor; }
-.cf-view { height: 100%; display: flex; flex-direction: column; } .cf-strip { display: flex; align-items: center; gap: .5rem; padding: .5rem; overflow-x: auto; background: var(--bar); flex: none; } .cf-strip .btn { flex: none; } .cf-frame { position: relative; flex: 1; }
 
 /* Quick notes */
 #notes { display: flex; background: var(--bar); min-width: 0; min-height: 0; } #work[data-notes=right] #notes, #work[data-notes=left] #notes { flex: 0 0 var(--np); }

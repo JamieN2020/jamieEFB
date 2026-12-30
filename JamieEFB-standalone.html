@@ -169,7 +169,6 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 .search { display: flex; gap: .625rem; max-width: 26rem; } .search .btn { flex: none; }
 .airports { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
 .airport { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); } .airport-open { flex: 1; text-align: left; padding: .625rem .875rem; min-height: 3.5rem; } .airport-open small { display: block; } .airport-open b { font: 600 1.5rem/1.1 var(--figures); } .airport .ibtn[aria-pressed=true] { background: none; color: var(--accent); } .airport [aria-pressed=true] .ico { fill: currentColor; }
-.cf-view { height: 100%; display: flex; flex-direction: column; } .cf-strip { display: flex; align-items: center; gap: .5rem; padding: .5rem; overflow-x: auto; background: var(--bar); flex: none; } .cf-strip .btn { flex: none; } .cf-frame { position: relative; flex: 1; }
 
 /* Quick notes */
 #notes { display: flex; background: var(--bar); min-width: 0; min-height: 0; } #work[data-notes=right] #notes, #work[data-notes=left] #notes { flex: 0 0 var(--np); }
@@ -269,7 +268,7 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
     },
     notes: { side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
     osk: { enabled: false, when: 'touch', size: 100 },
-    chartfox: { open: 'window', link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
+    chartfox: { link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
     simbrief: { user: '' },
     flight: { callsign: '', dep: '', arr: '', alt: '', type: '', level: '', route: '' },
   });
@@ -386,7 +385,6 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
     const c = g('chartfox');
     const codes = (x, max) => (Array.isArray(x) ? [...new Set(x.map(EFB.icao).filter(EFB.isIcao))].slice(0, max) : []);
     s.chartfox = {
-      open: oneOf(c.open, ['embed', 'window'], 'window'),
       link: EFB.parseUrl(str(c.link, 300).replace('{ICAO}', 'ICAO')) && /\{ICAO\}/.test(c.link) ? c.link : d.chartfox.link,
       pins: codes(c.pins, 24), recent: codes(c.recent, 8),
     };
@@ -1256,11 +1254,12 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 })();
 </script>
 <script>
-/* chartfox.js: flight details, SimBrief import, and ChartFox airport pages. */
+/* chartfox.js: flight details, SimBrief import, and ChartFox airport pages.
+   ChartFox sends X-Frame-Options: SAMEORIGIN, so its pages must open in their own tab. */
 (function () {
   'use strict';
   const { h } = EFB;
-  let root, shown = null;
+  let root;
   const cf = () => EFB.state.chartfox;
   const urlFor = (icao) => cf().link.replace('{ICAO}', encodeURIComponent(icao));
 
@@ -1269,7 +1268,7 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
     if (!EFB.isIcao(icao)) return EFB.toast('Enter a four-letter ICAO code, such as EGLL.');
     cf().recent = [icao, ...cf().recent.filter((x) => x !== icao)].slice(0, 8);
     EFB.save();
-    if (cf().open === 'embed') shown = icao; else EFB.popout(urlFor(icao));
+    EFB.popout(urlFor(icao));
     draw();
   }
 
@@ -1300,7 +1299,7 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 
   function airport(icao, role) {
     const pinned = cf().pins.includes(icao);
-    return h('div', { class: 'airport' + (shown === icao ? ' on' : '') },
+    return h('div', { class: 'airport' },
       h('button', { class: 'airport-open', onclick: () => openAirport(icao) }, role && h('small', {}, role), h('b', {}, icao)),
       EFB.iconBtn('star', pinned ? `Unpin ${icao}` : `Pin ${icao}`, () => {
         cf().pins = pinned ? cf().pins.filter((x) => x !== icao) : [...cf().pins, icao].slice(-24);
@@ -1325,22 +1324,8 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
   function draw() {
     if (!root) return;
     const f = EFB.state.flight, c = cf();
-    if (c.open !== 'embed') shown = null;
     const quick = [[f.dep, 'Departure'], [f.arr, 'Arrival'], [f.alt, 'Alternate']].filter(([x]) => EFB.isIcao(x));
-    if (shown) {
-      const old = root.querySelector('iframe');
-      const keep = old && old.dataset.icao === shown ? old : null;
-      const strip = h('div', { class: 'cf-strip' },
-        h('button', { class: 'btn small', onclick: () => { shown = null; draw(); } }, 'Back'),
-        [...new Set([shown, ...quick.map(([x]) => x), ...c.pins])].map((x) => h('button', { class: 'chip', 'aria-pressed': String(x === shown), onclick: () => openAirport(x) }, x)),
-        h('span', { class: 'grow' }), h('button', { class: 'btn small', onclick: () => EFB.popout(urlFor(shown)) }, 'Open in a new tab'));
-      if (keep) { root.querySelector('.cf-strip').replaceWith(strip); return; }
-      const fr = EFB.frame(urlFor(shown), 'ChartFox ' + shown); fr.dataset.icao = shown;
-      root.replaceChildren(h('div', { class: 'cf-view' }, strip, h('div', { class: 'cf-frame' }, fr)));
-      return;
-    }
     const group = (title, list) => list.length ? h('section', {}, h('h2', {}, title), h('div', { class: 'airports' }, list)) : null;
-    const seg = EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], c.open, (v) => { c.open = v; EFB.save(); draw(); }, 'Open charts');
     root.replaceChildren(h('div', { class: 'page' },
       h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Your flight'),
         h('div', { class: 'btns' },
@@ -1351,10 +1336,9 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
       group('This flight', quick.map(([x, r]) => airport(x, r))),
       group('Pinned', c.pins.map((x) => airport(x))),
       group('Recent', c.recent.filter((x) => !c.pins.includes(x)).map((x) => airport(x))),
-      h('section', { class: 'cf-how' }, h('h2', {}, 'Open charts'), seg,
-        h('p', { class: 'hint' }, c.open === 'embed' ? 'If ChartFox stays blank or won’t let you log in here, switch back to a new tab. Browsers often block logins for sites shown inside another page.' : 'You stay logged in to ChartFox in your browser as normal.'))));
+      h('p', { class: 'hint' }, 'Charts open in a new tab, because ChartFox does not allow its pages inside other apps. Log in there once and your browser remembers it.')));
   }
-  EFB.page('chartfox', { render(el) { root = el; draw(); }, show: () => { if (!shown) draw(); }, reload() { const f = root.querySelector('iframe'); if (f) f.src = f.src; } });
+  EFB.page('chartfox', { render(el) { root = el; draw(); }, show: draw });
   EFB.on('flight', () => {
     if (!root) return;
     // Keep the caret where it is when a field in the form triggered this.
@@ -1681,7 +1665,7 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
     return [
       card('SimBrief', row('Username or pilot ID', 'Used to import your latest flight plan. It is sent only to simbrief.com, when you press Import.', text({ value: S().simbrief.user, maxlength: 60, 'aria-label': 'SimBrief username or pilot ID', onchange: (e) => { S().simbrief.user = e.target.value.trim(); EFB.save(); } })),
         h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => EFB.importSimBrief() }, 'Import latest flight'))),
-      card('ChartFox', row('Open charts', 'A new tab keeps your ChartFox login working.', EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], S().chartfox.open, (v) => { S().chartfox.open = v; EFB.save(); }, 'Open charts'), true), link.el),
+      card('ChartFox', link.el),
     ];
   }
   function keyboard() {

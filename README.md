@@ -32,7 +32,7 @@ The router can change the PC's address. Reserving it in the router settings stop
 
 - **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots.
 - **Quick notes:** a drawing pad that opens beside any app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
-- **ChartFox:** opens charts for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. It can fill in the flight from SimBrief.
+- **ChartFox:** opens charts for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Charts open in a new tab, because ChartFox doesn't allow its pages inside other apps. It can fill in the flight from SimBrief.
 - **Settings:** connections, themes, background, sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
 - **Your own apps:** **Settings > Apps > Add app**. Give it a name, description, icon and website.
 

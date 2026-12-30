@@ -52,7 +52,7 @@
     },
     notes: { side: 'right', size: 42, template: 'blank', input: 'auto', paper: 'dark', color: 'ink', width: 4 },
     osk: { enabled: false, when: 'touch', size: 100 },
-    chartfox: { open: 'window', link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
+    chartfox: { link: 'https://chartfox.org/{ICAO}', pins: [], recent: [] },
     simbrief: { user: '' },
     flight: { callsign: '', dep: '', arr: '', alt: '', type: '', level: '', route: '' },
   });
@@ -169,7 +169,6 @@
     const c = g('chartfox');
     const codes = (x, max) => (Array.isArray(x) ? [...new Set(x.map(EFB.icao).filter(EFB.isIcao))].slice(0, max) : []);
     s.chartfox = {
-      open: oneOf(c.open, ['embed', 'window'], 'window'),
       link: EFB.parseUrl(str(c.link, 300).replace('{ICAO}', 'ICAO')) && /\{ICAO\}/.test(c.link) ? c.link : d.chartfox.link,
       pins: codes(c.pins, 24), recent: codes(c.recent, 8),
     };

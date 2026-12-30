@@ -229,7 +229,7 @@
     return [
       card('SimBrief', row('Username or pilot ID', 'Used to import your latest flight plan. It is sent only to simbrief.com, when you press Import.', text({ value: S().simbrief.user, maxlength: 60, 'aria-label': 'SimBrief username or pilot ID', onchange: (e) => { S().simbrief.user = e.target.value.trim(); EFB.save(); } })),
         h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => EFB.importSimBrief() }, 'Import latest flight'))),
-      card('ChartFox', row('Open charts', 'A new tab keeps your ChartFox login working.', EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], S().chartfox.open, (v) => { S().chartfox.open = v; EFB.save(); }, 'Open charts'), true), link.el),
+      card('ChartFox', link.el),
     ];
   }
   function keyboard() {

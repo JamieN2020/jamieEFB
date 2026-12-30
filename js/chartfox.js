@@ -1,8 +1,9 @@
-/* chartfox.js: flight details, SimBrief import, and ChartFox airport pages. */
+/* chartfox.js: flight details, SimBrief import, and ChartFox airport pages.
+   ChartFox sends X-Frame-Options: SAMEORIGIN, so its pages must open in their own tab. */
 (function () {
   'use strict';
   const { h } = EFB;
-  let root, shown = null;
+  let root;
   const cf = () => EFB.state.chartfox;
   const urlFor = (icao) => cf().link.replace('{ICAO}', encodeURIComponent(icao));
 
@@ -11,7 +12,7 @@
     if (!EFB.isIcao(icao)) return EFB.toast('Enter a four-letter ICAO code, such as EGLL.');
     cf().recent = [icao, ...cf().recent.filter((x) => x !== icao)].slice(0, 8);
     EFB.save();
-    if (cf().open === 'embed') shown = icao; else EFB.popout(urlFor(icao));
+    EFB.popout(urlFor(icao));
     draw();
   }
 
@@ -42,7 +43,7 @@
 
   function airport(icao, role) {
     const pinned = cf().pins.includes(icao);
-    return h('div', { class: 'airport' + (shown === icao ? ' on' : '') },
+    return h('div', { class: 'airport' },
       h('button', { class: 'airport-open', onclick: () => openAirport(icao) }, role && h('small', {}, role), h('b', {}, icao)),
       EFB.iconBtn('star', pinned ? `Unpin ${icao}` : `Pin ${icao}`, () => {
         cf().pins = pinned ? cf().pins.filter((x) => x !== icao) : [...cf().pins, icao].slice(-24);
@@ -67,22 +68,8 @@
   function draw() {
     if (!root) return;
     const f = EFB.state.flight, c = cf();
-    if (c.open !== 'embed') shown = null;
     const quick = [[f.dep, 'Departure'], [f.arr, 'Arrival'], [f.alt, 'Alternate']].filter(([x]) => EFB.isIcao(x));
-    if (shown) {
-      const old = root.querySelector('iframe');
-      const keep = old && old.dataset.icao === shown ? old : null;
-      const strip = h('div', { class: 'cf-strip' },
-        h('button', { class: 'btn small', onclick: () => { shown = null; draw(); } }, 'Back'),
-        [...new Set([shown, ...quick.map(([x]) => x), ...c.pins])].map((x) => h('button', { class: 'chip', 'aria-pressed': String(x === shown), onclick: () => openAirport(x) }, x)),
-        h('span', { class: 'grow' }), h('button', { class: 'btn small', onclick: () => EFB.popout(urlFor(shown)) }, 'Open in a new tab'));
-      if (keep) { root.querySelector('.cf-strip').replaceWith(strip); return; }
-      const fr = EFB.frame(urlFor(shown), 'ChartFox ' + shown); fr.dataset.icao = shown;
-      root.replaceChildren(h('div', { class: 'cf-view' }, strip, h('div', { class: 'cf-frame' }, fr)));
-      return;
-    }
     const group = (title, list) => list.length ? h('section', {}, h('h2', {}, title), h('div', { class: 'airports' }, list)) : null;
-    const seg = EFB.seg([['window', 'In a new tab'], ['embed', 'Inside the EFB']], c.open, (v) => { c.open = v; EFB.save(); draw(); }, 'Open charts');
     root.replaceChildren(h('div', { class: 'page' },
       h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Your flight'),
         h('div', { class: 'btns' },
@@ -93,10 +80,9 @@
       group('This flight', quick.map(([x, r]) => airport(x, r))),
       group('Pinned', c.pins.map((x) => airport(x))),
       group('Recent', c.recent.filter((x) => !c.pins.includes(x)).map((x) => airport(x))),
-      h('section', { class: 'cf-how' }, h('h2', {}, 'Open charts'), seg,
-        h('p', { class: 'hint' }, c.open === 'embed' ? 'If ChartFox stays blank or won’t let you log in here, switch back to a new tab. Browsers often block logins for sites shown inside another page.' : 'You stay logged in to ChartFox in your browser as normal.'))));
+      h('p', { class: 'hint' }, 'Charts open in a new tab, because ChartFox does not allow its pages inside other apps. Log in there once and your browser remembers it.')));
   }
-  EFB.page('chartfox', { render(el) { root = el; draw(); }, show: () => { if (!shown) draw(); }, reload() { const f = root.querySelector('iframe'); if (f) f.src = f.src; } });
+  EFB.page('chartfox', { render(el) { root = el; draw(); }, show: draw });
   EFB.on('flight', () => {
     if (!root) return;
     // Keep the caret where it is when a field in the form triggered this.

@@ -77,15 +77,14 @@ test('notes: palm rejection after stylus use', async ({ page }) => {
   await go('pen', 6); assert.equal(await ink(page), 2);
   await go('touch', 7); assert.equal(await ink(page), 2);
 });
-test('chartfox: search, pin, open tab, embed, simbrief', async ({ page, ctx, shot }) => {
+test('chartfox: search, pin, open tab, simbrief', async ({ page, ctx, shot }) => {
   await ctx.route('https://chartfox.org/**', (r) => r.fulfill({ contentType: 'text/html', body: 'CF ' + r.request().url() }));
   await ctx.route('https://www.simbrief.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { general: { icao_airline: 'EZY', flight_number: '12', route: 'BPK Q295 BRAIN', initial_altitude: '37000' }, origin: { icao_code: 'EGLL' }, destination: { icao_code: 'EHAM' }, alternate: [{ icao_code: 'EHRD' }], aircraft: { icaocode: 'A320' }, atc: { callsign: 'EZY12AB' } } }));
   await page.evaluate(() => { EFB.state.simbrief.user = 'someone'; EFB.save(); });
   await page.keyboard.press('Alt+Digit3'); await page.click('text=Import from SimBrief'); await page.waitForSelector('.airport-open:has-text("EHRD")');
   const pop = ctx.waitForEvent('page'); await page.getByLabel('Airport ICAO code').fill('egkk'); await page.keyboard.press('Enter'); assert.equal((await pop).url(), 'https://chartfox.org/EGKK'); await (await pop).close();
   await page.click('[aria-label="Pin EGKK"]'); await page.waitForSelector('text=Pinned'); await shot('chartfox');
-  await page.click('text=Inside the EFB'); await page.click('.airport-open:has-text("EGLL")'); await page.frameLocator('iframe').locator('text=CF https://chartfox.org/EGLL').waitFor();
-  await page.keyboard.press('Alt+h'); assert.match(await page.locator('.strip').innerText(), /EZY12AB[\s\S]*EGLL[\s\S]*EHAM[\s\S]*EHRD/); await shot('home-flight');
+    await page.keyboard.press('Alt+h'); assert.match(await page.locator('.strip').innerText(), /EZY12AB[\s\S]*EGLL[\s\S]*EHAM[\s\S]*EHRD/); await shot('home-flight');
 });
 test('keyboard: arrows on home, recorded shortcut', async ({ page }) => {
   await page.focus('[data-app=fenix]'); await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.dataset.app), 'gsx');
