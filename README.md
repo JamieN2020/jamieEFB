@@ -17,7 +17,7 @@ ChartFox doesn't let web pages show it inside them, so `index.html` has to open 
 
 1. Install the LTS version of [Node.js](https://nodejs.org).
 2. Open the `desktop` folder and double-click **Start JamieEFB.bat**. The first start downloads Electron, which takes a few minutes and about 300 MB.
-3. Log in to ChartFox in a tab. You stay logged in for next time.
+3. Log in to ChartFox and Navigraph. Both logins are saved on this PC, even after you quit, until you log out or the site ends them.
 
 On a Mac or Linux, run these in the `desktop` folder instead:
 
@@ -53,6 +53,7 @@ The router can change the PC's address. Reserving it in the router settings stop
 - **Home:** UTC and local clocks, a flight strip, your apps, and live connection dots. The airline's logo replaces the JamieEFB logo when your callsign or flight number matches one of 46 airlines.
 - **Quick notes:** a full-screen drawing pad, which can also sit beside an app. It has clearance, ATIS, vectors and taxi forms, pages, undo, stylus pressure, palm rejection and image export.
 - **ChartFox:** an Airports tab for your departure, arrival, alternate, pinned and recent airports, or any ICAO code. Each airport opens in its own tab. In the desktop version the tab shows ChartFox itself; in a browser it controls a ChartFox window placed over the EFB. It can fill in the flight from SimBrief.
+- **Navigraph:** the SimBrief Dispatch site, embedded.
 - **Documents:** a PDF viewer with two A320 checklists and the JamieEFB QRH (how to use the app, and what to do when something fails). Add your own PDFs as described below.
 - **Flappy Bird:** tap, click or press Space.
 - **Settings:** connections, themes, background (including your own image), sizes, apps, shortcuts, notes, on-screen keyboard, and backup.
@@ -88,10 +89,15 @@ node tools/build-standalone.js
 | Alt + K | On-screen keyboard |
 | Alt + F | Full screen |
 | Alt + R | Reload the open app |
-| Alt + 1, 2, 3, 4 | Fenix, GSX, ChartFox, Documents |
+| Alt + 1, 2, 3, 4, 5 | Fenix, GSX, ChartFox, Documents, Navigraph |
 | P, E, Ctrl + Z, Ctrl + Y, Page Up, Page Down | In notes: pen, eraser, undo, redo, change page |
 
 Change them in **Settings > Shortcuts**.
+
+## Staying logged in
+
+- **Desktop version:** log in to ChartFox and Navigraph once each, inside the app. Anyone who can use your account on this PC can open them too, so log out on the site if you share it.
+- **Browser:** Navigraph's login page doesn't work inside another page. Press **Sign in** above the page, log in in the window, then close it. The embedded page then uses that login. This needs a browser that shares logins with embedded pages. Chrome and Edge normally do. Firefox, Safari and private windows may not, so use **Open in a new tab** there. How long a login lasts is up to your browser and the site.
 
 ## Limits set by browsers
 

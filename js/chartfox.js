@@ -5,37 +5,16 @@
 (function () {
   'use strict';
   const { h } = EFB;
-  let root, strip, tools, panes, home;
-  let tabs = [], current = null, seq = 0; // current: the open tab, or null for the home tab
+  let root, strip, panes, home;
+  let tabs = [], current = null; // current: the open tab, or null for the home tab
   const cf = () => EFB.state.chartfox;
   const urlFor = (icao) => cf().link.replace('{ICAO}', encodeURIComponent(icao));
 
   /* ---------- Tabs ---------- */
-  // One named window, reused for every airport, sized to cover the tab's area of the EFB.
+  // One window, reused for every airport.
   let win = null;
-  function floatWindow(url) {
-    const r = panes.getBoundingClientRect(), edge = Math.max(0, (outerWidth - innerWidth) / 2);
-    const x = Math.round(screenX + edge + r.left), y = Math.round(screenY + Math.max(0, outerHeight - innerHeight - edge) + r.top);
-    win = window.open(url, 'jamieefb-chartfox', `popup=yes,left=${x},top=${y},width=${Math.max(360, Math.round(r.width))},height=${Math.max(320, Math.round(r.height - 40))}`);
-    if (win) win.focus(); else EFB.toast('Your browser blocked the ChartFox window. Allow pop-ups for this page, or choose a new tab in Settings.');
-  }
-  const showOutside = (t) => (cf().view === 'window' ? floatWindow(t.url) : EFB.popout(t.url));
+  const showOutside = (t) => (cf().view === 'window' ? (win = EFB.floatWindow('chartfox', 'ChartFox', t.url, panes)) : EFB.popout(t.url));
 
-  function browser(t) {
-    const v = document.createElement('webview');
-    v.setAttribute('partition', 'persist:chartfox'); // keeps you logged in between flights
-    v.setAttribute('allowpopups', '');
-    v.src = t.url;
-    const on = (names, fn) => names.split(' ').forEach((n) => v.addEventListener(n, fn));
-    on('dom-ready', () => { t.ready = true; });
-    on('did-start-loading', () => { t.loading = true; t.failed = false; toolbar(); });
-    on('did-stop-loading', () => { t.loading = false; toolbar(); });
-    on('did-navigate did-navigate-in-page', (e) => { if (e.isMainFrame !== false) t.url = e.url; toolbar(); });
-    on('page-title-updated', (e) => { t.title = e.title; toolbar(); });
-    on('did-fail-load', (e) => { if (e.isMainFrame && e.errorCode !== -3) { t.failed = true; EFB.toast('ChartFox did not load. Check your internet connection, then press Reload.'); } });
-    t.view = v;
-    return v;
-  }
   function outside(t) {
     return h('div', { class: 'offline' }, h('div', { class: 'card' }, h('h2', {}, `${t.icao} is open in ${cf().view === 'window' ? 'the ChartFox window' : 'another browser tab'}`),
       h('p', {}, 'ChartFox does not let web pages show it inside them, so an ordinary browser has to open it separately. The desktop version of JamieEFB shows it right here. The README explains how to start it.'),
@@ -45,7 +24,7 @@
     current = t;
     for (const p of panes.children) { const on = p === (t ? t.pane : home); p.classList.toggle('on', on); p.inert = !on; }
     if (!t) drawHome();
-    tabStrip(); toolbar();
+    tabStrip();
   }
   function close(t) {
     const i = tabs.indexOf(t);
@@ -60,10 +39,11 @@
     EFB.save();
     let t = tabs.find((x) => x.icao === icao);
     if (!t) {
-      t = { id: ++seq, icao, url: urlFor(icao), title: '' };
+      t = { icao, url: urlFor(icao) };
       t.pane = h('div', { class: 'cf-pane' });
       tabs.push(t); panes.append(t.pane);
-      t.pane.append(EFB.desktop ? browser(t) : outside(t));
+      if (EFB.desktop) t.web = EFB.browser({ url: t.url, name: 'ChartFox', partition: 'persist:chartfox', home: { icon: 'map', label: `${icao} charts`, url: () => urlFor(icao) } });
+      t.pane.append(t.web ? t.web.el : outside(t));
     }
     select(t);
     if (!EFB.desktop) showOutside(t);
@@ -74,23 +54,6 @@
       ...tabs.map((t) => tab(t === current, h('b', {}, t.icao), t.icao + ' tab', () => { select(t); if (!EFB.desktop) showOutside(t); }, () => close(t))));
     const on = strip.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  function toolbar() {
-    const t = current;
-    tools.hidden = !t || !t.view;
-    if (tools.hidden) return tools.replaceChildren();
-    const v = t.view, can = (fn) => { try { return t.ready && v[fn](); } catch (e) { return false; } };
-    tools.replaceChildren(
-      EFB.iconBtn('left', 'Back', () => v.goBack(), { disabled: !can('canGoBack') || null }), EFB.iconBtn('right', 'Forward', () => v.goForward(), { disabled: !can('canGoForward') || null }),
-      EFB.iconBtn(t.loading ? 'close' : 'reload', t.loading ? 'Stop loading' : 'Reload page', () => (t.loading ? v.stop() : reloadTab())),
-      EFB.iconBtn('map', `${t.icao} charts`, () => { v.src = urlFor(t.icao); }),
-      h('div', { class: 'cf-addr', title: t.url }, (t.title ? t.title + '  ' : '') + t.url.replace(/^https:\/\//, '')),
-      EFB.iconBtn('minus', 'Smaller page', () => zoom(-0.5)), EFB.iconBtn('plus', 'Larger page', () => zoom(0.5)),
-      EFB.iconBtn('popout', 'Open in your web browser', () => EFB.popout(t.url)));
-    tools.classList.toggle('loading', !!t.loading);
-  }
-  const zoom = (d) => { const v = current.view; if (current.ready) v.setZoomLevel(Math.max(-3, Math.min(5, v.getZoomLevel() + d))); };
-  function reloadTab() { if (current && current.view) { if (current.failed || !current.ready) current.view.src = current.url; else current.view.reload(); } }
-
   EFB.importSimBrief = async function () {
     const user = EFB.state.simbrief.user.trim();
     if (!user) { EFB.toast('Add your SimBrief username first.'); EFB.openSettings('flight'); return; }
@@ -160,10 +123,10 @@
   }
   EFB.page('chartfox', { render(el) {
     root = el;
-    strip = h('nav', { class: 'cf-tabs', 'aria-label': 'Chart tabs' }); tools = h('div', { class: 'cf-tools' });
+    strip = h('nav', { class: 'cf-tabs', 'aria-label': 'Chart tabs' });
     home = h('div', { class: 'cf-pane' }); panes = h('div', { class: 'cf-panes' }, home);
-    el.append(h('div', { class: 'cf' }, strip, tools, panes)); select(null);
-  }, show: () => { if (!current) drawHome(); }, reload: reloadTab });
+    el.append(h('div', { class: 'cf' }, strip, panes)); select(null);
+  }, show: () => { if (!current) drawHome(); }, reload: () => current && current.web && current.web.reload() });
   EFB.on('flight', () => {
     if (!root) return;
     // Keep the caret where it is when a field in the form triggered this.

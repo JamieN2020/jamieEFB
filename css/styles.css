@@ -165,12 +165,12 @@ input[type=color] { width: var(--tap); height: var(--tap); padding: .25rem; bord
 .airports { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
 .airport { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); } .airport-open { flex: 1; text-align: left; padding: .625rem .875rem; min-height: 3.5rem; } .airport-open small { display: block; } .airport-open b { font: 600 1.5rem/1.1 var(--figures); } .airport .ibtn[aria-pressed=true] { background: none; color: var(--accent); } .airport [aria-pressed=true] .ico { fill: currentColor; }
 
-.view-chartfox { overflow: hidden; } .cf { height: 100%; display: flex; flex-direction: column; }
+.view-chartfox, .view-navigraph { overflow: hidden; } .cf { height: 100%; display: flex; flex-direction: column; }
 .cf-tabs { display: flex; align-items: flex-end; gap: .25rem; padding: .5rem .5rem 0; background: var(--bar); overflow-x: auto; scrollbar-width: none; flex: none; }
 .cf-tab { display: flex; align-items: center; border-radius: var(--r) var(--r) 0 0; color: var(--dim-text); flex: none; } .cf-tab.on { background: var(--card); color: var(--text); }
 .cf-tab > button:first-child { display: flex; align-items: center; gap: .5rem; min-height: var(--tap); padding: 0 1rem; font-weight: 600; } .cf-tab > .ibtn { min-width: 2.5rem; margin-left: -.625rem; } .cf-tab > .ibtn .ico { width: 1rem; height: 1rem; } .cf-tab b { font: 600 1.1875rem var(--figures); }
 .cf-tools { display: flex; align-items: center; gap: .125rem; padding: .25rem .5rem; background: var(--card); border-bottom: 1px solid var(--line); flex: none; } .cf-addr { flex: 1; min-width: 0; margin: 0 .5rem; padding: .5rem .875rem; border-radius: 2rem; background: var(--field); color: var(--dim-text); font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cf-panes { position: relative; flex: 1; min-height: 0; } .cf-pane { position: absolute; inset: 0; overflow: auto; visibility: hidden; } .view.active .cf-pane.on { visibility: visible; } .cf-pane webview { position: absolute; inset: 0; width: 100%; height: 100%; background: #fff; }
+.cf-panes { position: relative; flex: 1; min-height: 0; } .cf-pane { position: absolute; inset: 0; overflow: auto; visibility: hidden; } .view.active .cf-pane.on { visibility: visible; } .web { height: 100%; display: flex; flex-direction: column; } .web-view { position: relative; flex: 1; min-height: 0; } .web-hint { flex: 1; min-width: 0; padding: 0 .75rem; color: var(--dim-text); font-size: .9375rem; line-height: 1.25; } .web-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; } .web-view webview { position: absolute; inset: 0; width: 100%; height: 100%; background: #fff; }
 .cf-tools.loading { box-shadow: inset 0 -3px var(--accent); }
 
 /* Quick notes */
